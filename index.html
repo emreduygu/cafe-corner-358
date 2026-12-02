@@ -1,0 +1,1674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>The Café Corner — Demo</title>
+<meta name="description" content="COMD 358 student prototype. Offline, simulated data. Exit board, student app, staff console, pickup kiosk and visual kit share one demo store.">
+<style>
+:root{
+  --ivory:#F6F1E6; --paper:#FFFDF8; --sand:#ECE4D3; --line:#D6CBB6; --line-2:#B9AC93;
+  --ink:#22221F; --ink-2:#3F3E39; --muted:#5C584F;
+  --forest:#1E4A36; --forest-2:#2B6248; --forest-tint:#E0EAE1;
+  --amber:#E3A13A; --amber-ink:#744400; --amber-tint:#F8E7C6;
+  --brick:#8A2E1E; --brick-tint:#F5DED7;
+  --board-bg:#1A1B18; --board-row:#25261F; --board-line:#3A3B33; --board-ink:#F6F1E6; --board-muted:#BDB6A7;
+  --r:12px; --tap:48px; --bs-h:56px;
+  --font:"Segoe UI Variable Text","Segoe UI",Seravek,"Gill Sans Nova",Ubuntu,Calibri,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI Semibold","Segoe UI",Seravek,"Gill Sans Nova",Ubuntu,Calibri,"Noto Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.45 var(--font);min-height:100vh}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;margin:0 0 .4em;letter-spacing:-.005em}
+h2{font-size:1.45rem}h3{font-size:1.12rem}
+p{margin:0 0 .6em}
+small{font-size:.84em}
+.num,time{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--muted)}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:200;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:8px}
+.skip:focus{top:8px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+main:focus{outline:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+a{color:var(--forest)}
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.qi{width:1.3em;height:1.3em;flex:none}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:var(--tap);padding:.6em 1.15em;border-radius:10px;border:2px solid var(--forest);background:var(--forest);color:var(--paper);font-weight:600;text-decoration:none;text-align:center}
+.btn:hover:not(:disabled){background:var(--forest-2);border-color:var(--forest-2)}
+.btn.ghost{background:transparent;color:var(--forest)}
+.btn.ghost:hover:not(:disabled){background:var(--forest-tint);color:var(--forest)}
+.btn.quiet{background:var(--paper);color:var(--ink);border-color:var(--line-2)}
+.btn.quiet:hover:not(:disabled){background:var(--sand);border-color:var(--line-2)}
+.btn.warn{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.btn.warn:hover:not(:disabled){background:#D18F27;border-color:#D18F27}
+.btn:disabled{background:var(--sand);border-color:var(--line);color:#8A8478}
+.btn.block{width:100%}
+.btn.sm{min-height:40px;padding:.35em .8em;font-size:.92rem;border-radius:8px}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:.75rem}
+
+/* ---------- chips ---------- */
+.chip{display:inline-flex;align-items:center;gap:.35em;padding:.2em .6em;border-radius:999px;font-weight:600;font-size:.88rem;line-height:1.3;border:1.5px solid transparent;white-space:nowrap}
+.chip.fits{background:var(--forest);color:var(--paper)}
+.chip.tight{background:var(--amber-tint);color:var(--amber-ink);border-color:var(--amber)}
+.chip.risk{background:var(--amber);color:var(--ink)}
+.chip.na{background:transparent;color:var(--amber-ink);border:1.5px dashed var(--amber-ink)}
+.chip.neutral{background:var(--sand);color:var(--ink-2)}
+.chip.outline{background:transparent;border-color:var(--line-2);color:var(--ink-2)}
+.chip.paused{background:var(--ink);color:var(--paper)}
+.tag{display:inline-flex;align-items:center;gap:.3em;font-size:.8rem;font-weight:600;padding:.12em .5em;border-radius:6px;background:var(--sand);color:var(--ink-2)}
+.tag.sealed{background:var(--forest-tint);color:var(--forest)}
+.tag.fresh{background:var(--amber-tint);color:var(--amber-ink)}
+.tag.later{background:var(--amber-tint);color:var(--amber-ink)}
+
+/* ---------- backstage bar ---------- */
+#bs-root{position:sticky;top:0;z-index:50}
+.bs{background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;min-height:56px;flex-wrap:wrap}
+.bs-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.bs-tag{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#C9C2B2;white-space:nowrap}
+.bs-views{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.bs-views::-webkit-scrollbar{display:none}
+.bs-views button{background:transparent;border:1.5px solid transparent;color:#E9E3D6;border-radius:8px;padding:6px 10px;min-height:40px;white-space:nowrap;font-weight:600;font-size:.92rem}
+.bs-views button:hover{background:#3A3934}
+.bs-views button[aria-current="page"]{background:var(--paper);color:var(--ink)}
+.bs-right{display:flex;align-items:center;gap:8px}
+.bs-clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}
+.bs-clock small{font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:#C9C2B2}
+.bs-clock b{font-size:1.35rem}
+.bs .btn.sm{border-color:#6D6A61;background:#34332E;color:var(--paper)}
+.bs .btn.sm:hover{background:#45443D}
+.bs .btn.sm.tick{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.sim-badge{position:fixed;left:10px;bottom:10px;z-index:60;background:var(--paper);color:var(--ink-2);border:1.5px solid var(--line-2);font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;pointer-events:none}
+body.fs-on .sim-badge,body.v-student .sim-badge,body.v-board .sim-badge{display:none}
+.app-sim{display:block;width:100%;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-top:2px}
+@media (max-width:640px){
+  .bs{padding:6px 8px}
+  .bs-tag{display:none}
+  .bs-left{order:2;flex-basis:100%}
+  .bs-right{order:1;width:100%;justify-content:space-between}
+  .bs-views button{padding:6px 8px;font-size:.86rem}
+}
+
+/* ---------- drawer ---------- */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--paper);z-index:120;border-left:2px solid var(--ink);overflow:auto;padding:18px 18px 70px}
+.scrim{position:fixed;inset:0;background:rgba(26,27,24,.45);z-index:110}
+.drawer h2{font-size:1.3rem}
+.drawer section{border-top:1.5px solid var(--line);padding:14px 0}
+.drawer .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.drawer .presets .btn{justify-content:flex-start;text-align:left;font-size:.92rem}
+.log{width:100%;border-collapse:collapse;font-size:.82rem}
+.log th,.log td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.log th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.numbers{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.92rem}
+.numbers dt{color:var(--muted)}
+.numbers dd{margin:0;font-weight:600;text-align:right}
+.tests li{margin:0 0 8px}
+.tests .pass{color:var(--forest);font-weight:700}
+.tests .fail{color:var(--brick);font-weight:700}
+.tests pre{white-space:pre-wrap;font-size:.76rem;background:var(--ivory);padding:6px 8px;border-radius:6px;margin:4px 0 0}
+
+/* ---------- generic panels ---------- */
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:16px}
+.note{border-left:4px solid var(--forest);background:var(--forest-tint);padding:10px 12px;border-radius:0 8px 8px 0}
+.note.warn{border-color:var(--amber);background:var(--amber-tint);color:var(--ink)}
+.note.bad{border-color:var(--brick);background:var(--brick-tint)}
+.note p:last-child{margin:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.eyebrow{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 4px}
+
+/* ---------- EXIT BOARD ---------- */
+.board-wrap{container-type:inline-size;background:var(--board-bg);min-height:calc(100vh - var(--bs-h))}
+.board-wrap:fullscreen,.board-wrap.pseudo-fs{min-height:100vh;height:100vh;overflow:auto}
+.board-wrap.pseudo-fs{position:fixed;inset:0;z-index:150}
+.board{color:var(--board-ink);display:flex;flex-direction:column;gap:clamp(12px,1.5cqw,30px);padding:clamp(16px,2.6cqw,60px);min-height:inherit}
+.b-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.b-title{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,3.1cqw,4.2rem);line-height:1.05;margin:0}
+.b-sub{color:var(--board-muted);font-size:clamp(.95rem,1.3cqw,1.7rem);margin:.4em 0 0}
+.b-clock{text-align:right;flex:none}
+.b-clock .lbl{display:block;font-size:clamp(.7rem,.9cqw,1.1rem);letter-spacing:.1em;text-transform:uppercase;color:var(--board-muted)}
+.b-clock .t{display:block;font-weight:700;font-size:clamp(2.2rem,4.6cqw,6.2rem);line-height:1}
+.b-clock .dl{display:inline-block;margin-top:.35em;font-size:clamp(.95rem,1.3cqw,1.7rem);background:var(--board-ink);color:var(--board-bg);padding:.1em .55em;border-radius:8px;font-weight:700}
+.b-cols,.brow{display:grid;grid-template-columns:2.5fr 1.25fr 1.05fr .85fr 2fr 1.05fr;gap:clamp(8px,1.4cqw,28px);align-items:center}
+.b-cols{color:var(--board-muted);font-size:clamp(.72rem,.95cqw,1.2rem);text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:0 clamp(14px,1.6cqw,34px)}
+.brow{width:100%;text-align:left;background:var(--board-row);color:var(--board-ink);border:2px solid var(--board-line);border-left:clamp(8px,.8cqw,16px) solid var(--board-line);border-radius:14px;padding:clamp(14px,1.6cqw,34px);min-height:clamp(110px,10.5cqw,230px)}
+.brow:hover{border-color:#6A6A5E}
+.brow.fits{border-left-color:#3F8F67}
+.brow.tight,.brow.risk{border-left-color:var(--amber)}
+.brow.stale{border-left-color:var(--board-muted);border-left-style:dashed}
+.b-name{display:block;font-family:var(--display);font-weight:700;font-size:clamp(1.4rem,3.1cqw,4.1rem);line-height:1.02}
+.b-place{display:block;color:var(--board-muted);font-size:clamp(.9rem,1.35cqw,1.8rem);margin-top:.2em}
+.b-cell{display:flex;flex-direction:column;gap:.15em;min-width:0}
+.b-cell b{font-size:clamp(1.25rem,2.6cqw,3.4rem);font-weight:700;line-height:1.02}
+.b-cell small{font-size:clamp(.8rem,1.05cqw,1.35rem);color:var(--board-muted)}
+.b-queue{flex-direction:row;align-items:center;gap:.5em}
+.b-queue > span{display:flex;flex-direction:column;gap:.15em;min-width:0}
+.b-queue .qi{width:clamp(1.6rem,2.6cqw,3.4rem);height:clamp(1.6rem,2.6cqw,3.4rem)}
+.b-queue b{font-size:clamp(1.05rem,2cqw,2.6rem)}
+.b-ret .chip{font-size:clamp(.85rem,1.2cqw,1.6rem);margin-top:.3em;align-self:flex-start}
+.b-ret .chip.fits{background:#3F8F67;color:#fff}
+.b-ret .chip.na{color:var(--amber);border-color:var(--amber)}
+.b-na{font-size:clamp(1.05rem,2cqw,2.6rem)!important;color:var(--amber)}
+.b-pre{font-size:clamp(.8rem,1.05cqw,1.35rem);color:var(--board-muted)}
+.b-best{display:inline-flex;align-items:center;gap:.35em;margin-top:.45em;font-size:clamp(.78rem,1.05cqw,1.35rem);font-weight:700;background:#3F8F67;color:#fff;padding:.15em .6em;border-radius:999px}
+.b-paused{display:inline-flex;align-items:center;gap:.35em;margin-top:.45em;font-size:clamp(.78rem,1.05cqw,1.35rem);font-weight:700;background:var(--board-ink);color:var(--board-bg);padding:.15em .6em;border-radius:999px}
+.b-foot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(14px,2cqw,40px);align-items:center;margin-top:auto;border-top:2px solid var(--board-line);padding-top:clamp(12px,1.4cqw,28px)}
+.qr-ph{width:clamp(88px,8.4cqw,170px);aspect-ratio:1;border:3px dashed var(--board-muted);border-radius:10px;display:grid;place-items:center;text-align:center;font-size:clamp(.62rem,.72cqw,.95rem);color:var(--board-muted);padding:6px;line-height:1.2}
+.b-foot h3{font-size:clamp(1.05rem,1.8cqw,2.3rem);margin:0 0 .15em}
+.b-foot p{color:var(--board-muted);font-size:clamp(.82rem,1.05cqw,1.35rem);margin:0 0 .25em}
+.b-actions{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.b-actions .btn{font-size:clamp(1rem,1.3cqw,1.6rem);min-height:clamp(48px,3.8cqw,76px)}
+.b-actions .btn.quiet{background:transparent;color:var(--board-ink);border-color:var(--board-muted)}
+.b-actions .btn.quiet:hover{background:#2F302A}
+.b-actions .btn:not(.quiet){background:var(--board-ink);color:var(--board-bg);border-color:var(--board-ink)}
+.b-sim{font-size:clamp(.72rem,.85cqw,1.1rem);color:var(--board-muted);border:1.5px solid var(--board-line);border-radius:999px;padding:.15em .7em;align-self:flex-start;white-space:nowrap}
+@container (max-width:820px){
+  .b-head{flex-direction:column;gap:8px}
+  .b-clock{text-align:left;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .b-cols{display:none}
+  .brow{grid-template-columns:1fr 1fr;gap:12px 16px}
+  .brow .b-cafe,.brow .b-ret{grid-column:1/-1}
+  .b-name{font-size:1.6rem}
+  .b-cell b{font-size:1.35rem}
+  .b-foot{grid-template-columns:auto minmax(0,1fr)}
+  .b-sim{white-space:normal}
+  .brow .b-ret{order:6}
+  .b-foot .b-actions{grid-column:1/-1}
+}
+
+/* ---------- STUDENT ---------- */
+.stu-stage{padding:16px 0 80px}
+.stage-note{max-width:430px;margin:0 auto 8px;font-size:.8rem;color:var(--muted);padding:0 16px}
+.phone{max-width:430px;margin:0 auto;background:var(--paper);min-height:calc(100vh - var(--bs-h) - 60px);border:1.5px solid var(--line);border-radius:24px;overflow:clip;font-size:17px}
+@media (max-width:480px){.stu-stage{padding:0 0 60px}.stage-note{display:none}.phone{border:0;border-radius:0;min-height:calc(100vh - var(--bs-h))}}
+.app-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1.5px solid var(--line);background:var(--paper);position:sticky;top:var(--bs-h);z-index:5}
+.wordmark{font-family:var(--display);font-weight:800;font-size:1.12rem;letter-spacing:-.01em;color:var(--forest)}
+.wordmark span{color:var(--ink)}
+.break-pill{font-size:.8rem;background:var(--ivory);border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.break-pill b{font-variant-numeric:tabular-nums}
+.screen{padding:18px 16px 24px}
+.screen h2:focus{outline:none}
+.back{display:inline-flex;align-items:center;gap:.35em;background:none;border:0;color:var(--forest);font-weight:600;padding:8px 0;min-height:44px;margin:-6px 0 4px}
+.cafe-card{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--paper);margin:0 0 14px}
+.cafe-card.best{border-color:var(--forest)}
+.cafe-card h3{font-size:1.3rem;margin:0}
+.cafe-card .place{color:var(--muted);margin:2px 0 10px}
+.best-flag{display:inline-flex;align-items:center;gap:.3em;font-size:.78rem;font-weight:700;color:var(--forest);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.ret-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:8px 0}
+.ret-line .big{font-size:1.55rem;font-weight:700;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div{font-size:.82rem;color:var(--muted)}
+.facts b{display:flex;align-items:center;gap:.3em;font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.my-orders{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.my-order-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:var(--forest-tint);border:1.5px solid var(--forest);border-radius:12px;padding:10px 12px;min-height:var(--tap);color:var(--ink)}
+.menu-sec h3{display:flex;align-items:center;gap:.4em;font-size:1rem;margin:18px 0 8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item .nm{font-weight:600}
+.item .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.price{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink-2)}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--line-2);border-radius:12px;overflow:hidden;grid-row:span 2}
+.stepper button{width:46px;height:46px;border:0;background:var(--paper);font-size:1.3rem;font-weight:700;color:var(--forest)}
+.stepper button:hover:not(:disabled){background:var(--forest-tint)}
+.stepper button:disabled{color:#B5AE9F;background:var(--paper)}
+.stepper output{min-width:30px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.sticky-foot{position:sticky;bottom:0;background:var(--paper);border-top:1.5px solid var(--line);padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px;z-index:4}
+.route{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:8px 12px;border:1.5px solid var(--line)}
+.route .ic{width:1.8em;height:1.8em;margin-top:2px}
+.route.locker{background:var(--forest-tint);border-color:var(--forest);color:var(--ink)}
+.route.locker .ic{color:var(--forest)}
+.route.counter{background:var(--amber-tint);border-color:var(--amber)}
+.route.counter .ic{color:var(--amber-ink)}
+.route b{display:block}
+.route p{margin:0;font-size:.84rem;line-height:1.35}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.total .num{font-size:1.25rem}
+.win{display:block;width:100%;text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;color:var(--ink)}
+.win:hover:not(:disabled){border-color:var(--forest-2)}
+.win[aria-pressed="true"]{border-color:var(--forest);box-shadow:inset 0 0 0 2px var(--forest)}
+.win:disabled{background:var(--ivory);color:var(--muted)}
+.win .w-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.win .w-time{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.win .w-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:.88rem}
+.win .w-grid span{color:var(--muted)}
+.win .w-grid b{display:block;color:var(--ink);font-size:1rem;font-variant-numeric:tabular-nums}
+.win .w-cap{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:.85rem}
+.cap-dots{display:inline-flex;gap:3px}
+.cap-dots i{width:12px;height:12px;border-radius:3px;border:1.5px solid var(--ink-2)}
+.cap-dots i.on{background:var(--ink-2)}
+.sel-mark{display:none;font-weight:700;color:var(--forest);font-size:.85rem}
+.win[aria-pressed="true"] .sel-mark{display:inline-flex;align-items:center;gap:.25em}
+.review-list{list-style:none;margin:0 0 12px;padding:0}
+.review-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.order-no{font-size:2.2rem;font-weight:800;font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:0}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:16px 0;padding:0;counter-reset:s}
+.steps li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:.78rem;font-weight:600;color:var(--muted)}
+.steps .dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;background:var(--paper);color:var(--muted)}
+.steps li.done{color:var(--ink)}
+.steps li.done .dot{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.steps li.now{color:var(--forest)}
+.steps li.now .dot{border-color:var(--forest);border-width:3px;color:var(--forest)}
+.steps li.bad .dot{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.code-panel{border:2px solid var(--forest);border-radius:16px;padding:16px;text-align:center;background:var(--paper)}
+.code-panel .code{font-size:2.6rem;font-weight:800;letter-spacing:.08em;margin:4px 0;font-variant-numeric:tabular-nums}
+.code-panel svg.pattern{width:132px;height:132px;display:block;margin:8px auto}
+.where{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px;background:var(--ivory);margin:12px 0}
+.where .ic{width:2.2em;height:2.2em;color:var(--forest)}
+.where b{font-size:1.15rem}
+.how{margin-top:18px}
+.how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.how-grid > div{border-radius:12px;padding:10px;font-size:.88rem}
+.how-grid .ic{width:1.6em;height:1.6em}
+
+/* ---------- STAFF ---------- */
+.staff{max-width:1120px;margin:0 auto;padding:18px 16px 80px}
+.staff-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;border:2px solid var(--forest);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--forest);font-weight:700;padding:8px 16px;min-height:var(--tap)}
+.seg button[aria-pressed="true"]{background:var(--forest);color:var(--paper)}
+.toast{position:sticky;top:calc(var(--bs-h) + 8px);z-index:6;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.staff-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:start}
+@media (max-width:1000px){.staff-grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.5fr);gap:12px}.doors-strip{grid-template-columns:minmax(0,1fr)}.dtile{flex-direction:row;min-height:48px;justify-content:flex-start;gap:8px;padding:6px 10px}.dtile .oid{margin-left:auto}}
+@media (max-width:719px){.staff-grid{grid-template-columns:minmax(0,1fr)}.doors-strip{grid-template-columns:repeat(5,minmax(0,1fr))}.dtile{flex-direction:column;min-height:96px;justify-content:center;padding:8px 6px}.dtile .oid{margin-left:0}}
+.caps li{flex-wrap:wrap}
+[data-focus-start]:focus{outline:none}
+.qstep{display:flex;align-items:center;gap:10px}
+.qstep output{font-size:2rem;font-weight:800;min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--paper);border:2px solid var(--line-2);border-radius:12px;padding:10px 12px;min-height:var(--tap);font-weight:700;text-align:left}
+.switch .knob{width:48px;height:28px;border-radius:999px;background:var(--sand);border:2px solid var(--line-2);position:relative;flex:none}
+.switch .knob::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--ink-2)}
+.switch[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.switch[aria-pressed="true"] .knob{background:var(--amber);border-color:var(--amber)}
+.switch[aria-pressed="true"] .knob::after{left:22px;background:var(--ink)}
+.caps{list-style:none;margin:0;padding:0}
+.caps li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.doors-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dtile{min-width:0;overflow-wrap:anywhere}
+.dtile{border-radius:10px;border:2px solid var(--line-2);padding:8px 6px;text-align:center;font-size:.78rem;font-weight:600;background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:96px}
+.dtile .dn{font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.dtile .ic{width:1.4em;height:1.4em}
+.dtile .oid{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.s-available{border-color:var(--forest);color:var(--forest)}
+.s-reserved{border-style:dashed;border-color:var(--ink-2);color:var(--ink-2);background:var(--ivory)}
+.s-loaded{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.s-loaded .oid{color:#CFE0D4}
+.s-open{background:var(--paper);border-color:var(--amber);border-width:3px;color:var(--ink)}
+.s-clearance{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.s-clearance .oid{color:var(--ink-2)}
+.ocard{border:1.5px solid var(--line);border-left:6px solid var(--line-2);border-radius:12px;background:var(--paper);padding:12px 14px;margin:0 0 10px}
+.ocard.st-accepted{border-left-color:var(--ink-2)}
+.ocard.st-preparing{border-left-color:var(--amber)}
+.ocard.st-ready,.ocard.st-opened{border-left-color:var(--forest)}
+.ocard.st-expired{border-left-color:var(--brick)}
+.ocard-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ocard-head b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.ocard ul{margin:6px 0;padding-left:18px}
+.ocard .meta{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.door-pick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.door-pick button{min-width:52px;min-height:var(--tap);border-radius:10px;border:2px solid var(--forest);background:var(--paper);color:var(--forest);font-weight:800;font-variant-numeric:tabular-nums}
+.door-pick button[aria-pressed="true"]{background:var(--forest);color:var(--paper)}
+.checks{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.checks label{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.checks input{width:22px;height:22px;accent-color:var(--forest)}
+.inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.code-input{width:9ch;min-height:var(--tap);border:2px solid var(--line-2);border-radius:10px;padding:6px 10px;font-size:1.15rem;font-weight:700;letter-spacing:.1em;font-variant-numeric:tabular-nums;background:var(--paper)}
+.code-input:focus{border-color:var(--forest)}
+
+/* ---------- KIOSK ---------- */
+.kiosk{max-width:1060px;margin:0 auto;padding:18px 16px 80px}
+.kiosk-unit{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:20px;align-items:start}
+@media (max-width:720px){.kiosk-unit{grid-template-columns:minmax(0,1fr)}.kiosk-unit > .reader{order:-1}}
+.locker-unit{background:var(--forest);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ldoor{border-radius:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;min-height:86px;border:2px solid #143528;background:#255A43;color:var(--paper)}
+.ldoor .dn{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.ldoor .st{display:flex;align-items:center;gap:.4em;font-weight:700;font-size:.95rem}
+.ldoor .ic{width:1.5em;height:1.5em}
+.ldoor.s-available{background:#2E6A50;color:var(--paper)}
+.ldoor.s-reserved{background:#255A43;border-style:dashed;border-color:#9FC0AE;color:#E8F0EA}
+.ldoor.s-loaded{background:var(--paper);color:var(--forest);border-color:var(--paper)}
+.ldoor.s-open{background:var(--ink);color:var(--amber);border-color:var(--amber);border-width:3px}
+.ldoor.s-clearance{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+.reader{display:flex;flex-direction:column;gap:14px}
+.reader-screen{background:var(--ink);color:var(--paper);border-radius:16px;padding:18px;min-height:170px}
+.reader-screen h3{font-size:1.4rem}
+.reader-screen .big{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums}
+.reader-screen.ok{background:var(--forest)}
+.reader-screen.bad{background:var(--brick)}
+.reader-screen.open{background:var(--ink);border:3px solid var(--amber)}
+.reader-screen .btn{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.3em}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:2px solid var(--forest)}
+
+/* ---------- KIT ---------- */
+.kit{max-width:1280px;margin:0 auto;padding:18px 16px 80px}
+.kit-nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 18px}
+.kit-panel{margin:0 0 34px;scroll-margin-top:calc(var(--bs-h) + 12px)}
+.kit-panel figure{margin:0;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.kit-panel svg.art{display:block;width:100%;height:auto;border-radius:8px}
+.kit-panel figcaption{margin-top:10px;font-size:.9rem;color:var(--ink-2)}
+.kit-panel figcaption b{color:var(--ink)}
+.kit-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.prompt-box{width:100%;min-height:130px;border:1.5px solid var(--line-2);border-radius:10px;padding:10px;font-size:.86rem;background:var(--ivory);resize:vertical}
+
+/* ---------- motion / print ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .btn,.win,.brow,.switch .knob::after{transition:background-color .15s,border-color .15s,left .15s}
+}
+@media print{
+  body{background:#fff}
+  .bs,.sim-badge,#drawer-root,.skip,.no-print{display:none!important}
+  body[data-print] main > *:not(.kit){display:none!important}
+  body[data-print] .kit > *:not(.kit-panel){display:none!important}
+  body[data-print] .kit-panel{display:none!important}
+  body[data-print] .kit-panel.print-target{display:block!important;margin:0;break-inside:avoid}
+  .kit-panel figure{border:0;padding:0}
+  .kit-actions,.prompt-wrap{display:none!important}
+  @page{size:landscape;margin:10mm}
+}
+#pass-sel{max-width:100%;min-width:0}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="bs-root"></div>
+<main id="main" tabindex="-1"></main>
+<div id="drawer-root"></div>
+<div class="sim-badge" aria-hidden="true">Student prototype · simulated data</div>
+<noscript><p style="padding:24px">This offline prototype needs JavaScript enabled.</p></noscript>
+<script>
+'use strict';
+/* =====================================================================
+   The Café Corner — COMD 358 student prototype
+   ALL DATA IS SIMULATED. Prices, times, orders and walking routes are
+   fictional. No real Bilkent or café systems are contacted.
+   One shared store drives: exit board, student app, staff, kiosk, kit.
+   ===================================================================== */
+const VERSION = 3;
+const STORE_KEY = 'cafeCorner358.store.v' + VERSION;
+const UI_KEY = 'cafeCorner358.ui.v' + VERSION;
+const T0 = 12 * 60 + 20;        // demo clock starts 12:20
+const DEADLINE = 12 * 60 + 30;  // class resumes 12:30
+const WIN = 10;                 // pickup window length (min)
+const CAP = 4;                  // orders per window per café (locker + counter)
+const EXPIRY = 10;              // demo minutes after Ready
+const STALE_AFTER = 3;          // staff update older than this -> estimate unavailable
+const HANDOVER = 1;             // min for handover at door/counter
+const DOOR_COUNT = 5;
+
+const CAFES = {
+  cb: { id: 'cb', code: 'CB', name: 'Coffee Break', place: 'Library Building, Ground Floor', walk: 1, lead: 4,
+    // [max queue, service min, service max] — walk-up service = lining up + preparation
+    svc: [[1, 1, 2], [4, 2, 3], [7, 3, 5], [999, 5, 8]],
+    menu: [
+      { id: 'cb-filter', name: 'Filter coffee', kind: 'fresh', price: 45, note: 'Brewed to order' },
+      { id: 'cb-latte', name: 'Latte', kind: 'fresh', price: 70, note: 'Made to order' },
+      { id: 'cb-tea', name: 'Turkish tea', kind: 'fresh', price: 15, note: 'Poured to order' },
+      { id: 'cb-water', name: 'Bottled water 0.5 L', kind: 'sealed', price: 12, note: 'Sealed bottle' },
+      { id: 'cb-biscuit', name: 'Wrapped biscuits', kind: 'sealed', price: 25, note: 'Sealed packet' },
+      { id: 'cb-bar', name: 'Wrapped oat bar', kind: 'sealed', price: 30, note: 'Sealed packet' }
+    ] },
+  fi: { id: 'fi', code: 'FI', name: 'Fiero Café', place: 'G Building', walk: 3, lead: 6,
+    svc: [[1, 2, 3], [4, 3, 4], [9, 4, 6], [999, 6, 9]],
+    menu: [
+      { id: 'fi-americano', name: 'Americano', kind: 'fresh', price: 60, note: 'Made to order' },
+      { id: 'fi-cappuccino', name: 'Cappuccino', kind: 'fresh', price: 75, note: 'Made to order' },
+      { id: 'fi-water', name: 'Bottled water 0.5 L', kind: 'sealed', price: 12, note: 'Sealed bottle' },
+      { id: 'fi-wafer', name: 'Wrapped chocolate wafer', kind: 'sealed', price: 20, note: 'Sealed packet' },
+      { id: 'fi-biscuit', name: 'Wrapped biscuits', kind: 'sealed', price: 25, note: 'Sealed packet' }
+    ] }
+};
+const CAFE_IDS = ['cb', 'fi'];
+const ITEM = {};
+CAFE_IDS.forEach(c => CAFES[c].menu.forEach(m => { ITEM[m.id] = Object.assign({ cafe: c }, m); }));
+
+/* ---------------- helpers ---------------- */
+const pad2 = n => String(n).padStart(2, '0');
+const hm = m => pad2(Math.floor(m / 60) % 24) + ':' + pad2(((m % 60) + 60) % 60);
+const doorLabel = n => pad2(n);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function randInt(a, b) {
+  try { const u = new Uint32Array(1); crypto.getRandomValues(u); return a + (u[0] % (b - a + 1)); }
+  catch (e) { return a + Math.floor(Math.random() * (b - a + 1)); }
+}
+const fmtCode = t => t ? t.slice(0, 3) + ' ' + t.slice(3) : '';
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------------- seed (fixed fixtures) ---------------- */
+function seed() {
+  const s = { v: VERSION, clock: T0, seq: { cb: 415, fi: 208 }, evSeq: 0, cafes: {}, orders: [], events: [], checkouts: {} };
+  CAFE_IDS.forEach(id => {
+    s.cafes[id] = { id, queue: 0, lastUpdate: T0, paused: false, doors: [] };
+    for (let n = 1; n <= DOOR_COUNT; n++) s.cafes[id].doors.push({ n, state: 'available', order: null });
+  });
+  s.cafes.cb.queue = 3; s.cafes.cb.lastUpdate = T0;      // Light, 2–3 min, updated 12:20
+  s.cafes.fi.queue = 6; s.cafes.fi.lastUpdate = T0 - 1;  // Moderate, 4–6 min, updated 12:19
+  const mk = (o) => Object.assign({ owner: 'other', readyAt: null, expiresAt: null, collectedAt: null, door: null,
+    cleared: false, fallback: null, staffSwitched: false, checkoutId: null }, o);
+  // Door left occupied from an EARLIER window (missed pickup 12:00–12:10) — independent of window capacity
+  s.orders.push(mk({ id: 'CB-0398', cafe: 'cb', items: [['cb-biscuit', 1]], total: 25, route: 'locker', natural: 'locker',
+    win: T0 - 20, estReady: T0 - 15, status: 'expired', door: 3, token: '305118', createdAt: T0 - 24, readyAt: T0 - 14, expiresAt: T0 - 4 }));
+  s.cafes.cb.doors[2].state = 'clearance'; s.cafes.cb.doors[2].order = 'CB-0398';
+  // Three bookings in the 12:20–12:30 window at Coffee Break
+  s.orders.push(mk({ id: 'CB-0412', cafe: 'cb', items: [['cb-water', 1]], total: 12, route: 'locker', natural: 'locker',
+    win: T0, estReady: T0 + 3, status: 'accepted', door: 1, token: '640273', createdAt: T0 - 4 }));
+  s.cafes.cb.doors[0].state = 'reserved'; s.cafes.cb.doors[0].order = 'CB-0412';
+  s.orders.push(mk({ id: 'CB-0413', cafe: 'cb', items: [['cb-biscuit', 1], ['cb-water', 1]], total: 37, route: 'locker', natural: 'locker',
+    win: T0, estReady: T0 + 2, status: 'preparing', door: 2, token: '918442', createdAt: T0 - 6 }));
+  s.cafes.cb.doors[1].state = 'reserved'; s.cafes.cb.doors[1].order = 'CB-0413';
+  s.orders.push(mk({ id: 'CB-0414', cafe: 'cb', items: [['cb-latte', 1]], total: 70, route: 'counter', natural: 'counter',
+    win: T0, estReady: T0 + 4, status: 'accepted', token: '257609', createdAt: T0 - 3 }));
+  // One booking at Fiero
+  s.orders.push(mk({ id: 'FI-0207', cafe: 'fi', items: [['fi-cappuccino', 1]], total: 75, route: 'counter', natural: 'counter',
+    win: T0, estReady: T0 + 6, status: 'accepted', token: '772031', createdAt: T0 - 2 }));
+  return s;
+}
+
+/* ---------------- derived values ---------------- */
+function svcRange(s, id) { const q = s.cafes[id].queue; for (const [mx, a, b] of CAFES[id].svc) if (q <= mx) return [a, b]; return [9, 12]; }
+function congestion(q) { return q <= 3 ? { word: 'Light', lvl: 1 } : q <= 7 ? { word: 'Moderate', lvl: 2 } : { word: 'Heavy', lvl: 3 }; }
+function ageOf(s, id) { return s.clock - s.cafes[id].lastUpdate; }
+function isStale(s, id) { return ageOf(s, id) > STALE_AFTER; }
+function verdict(ret) {
+  if (ret <= DEADLINE - 2) return { k: 'fits', word: 'Fits this break' };
+  if (ret <= DEADLINE) return { k: 'tight', word: 'Tight — no margin' };
+  return { k: 'risk', word: 'Risks missing class' };
+}
+function walkUp(s, id) { const c = CAFES[id], [a, b] = svcRange(s, id); return { svc: [a, b], lo: s.clock + 2 * c.walk + a, hi: s.clock + 2 * c.walk + b }; }
+function curWin(s) { return T0 + WIN * Math.floor((s.clock - T0) / WIN); }
+function estReady(s, id, w) { return Math.max(s.clock, w) + CAFES[id].lead; }
+// projected return = now + max(outward walk, minutes until ready) + handover + return walk
+function projReturn(s, id, ready) { const c = CAFES[id]; return s.clock + Math.max(c.walk, ready - s.clock) + HANDOVER + c.walk; }
+function booked(s, id, w) { return s.orders.filter(o => o.cafe === id && o.win === w && o.status !== 'cancelled').length; }
+function routeFor(items) { return items.length && items.every(([i]) => ITEM[i].kind === 'sealed') ? 'locker' : 'counter'; }
+function freeDoors(s, id) { return s.cafes[id].doors.filter(d => d.state === 'available'); }
+function getOrder(s, id) { return s.orders.find(o => o.id === id) || null; }
+function windowsFor(s, id) {
+  const w0 = curWin(s);
+  return [0, 1, 2, 3].map(k => {
+    const w = w0 + k * WIN, ready = estReady(s, id, w), b = booked(s, id, w), ret = projReturn(s, id, ready);
+    return { start: w, end: w + WIN, ready, ret, booked: b, left: Math.max(0, CAP - b), full: b >= CAP, feasible: ready <= w + WIN,
+      current: k === 0, afterBreak: ret > DEADLINE, verdict: verdict(ret) };
+  });
+}
+function nextOpenWindow(s, id, from) {
+  return windowsFor(s, id).find(w => w.start >= from && !w.full && w.feasible) || null;
+}
+// What the exit board / student comparison may say about a café
+function boardInfo(s, id) {
+  const st = isStale(s, id), wu = walkUp(s, id), cs = s.cafes[id];
+  const w = windowsFor(s, id).find(x => x.feasible && !x.full);
+  const pre = w && w.current ? { ret: w.ret, ready: w.ready, verdict: w.verdict } : null;
+  return { stale: st, paused: cs.paused, age: ageOf(s, id), lastUpdate: cs.lastUpdate, queue: cs.queue, cong: congestion(cs.queue),
+    walkUp: st ? null : wu, svc: st ? null : wu.svc, verdict: st ? null : verdict(wu.hi), pre: st || cs.paused ? null : pre };
+}
+function recommended(s) {
+  let best = null;
+  CAFE_IDS.forEach(id => { const b = boardInfo(s, id); if (!b.stale && b.verdict.k === 'fits' && (!best || b.walkUp.hi < best.hi)) best = { id, hi: b.walkUp.hi }; });
+  return best ? best.id : null;
+}
+
+/* ---------------- event log (anonymous) ---------------- */
+function log(s, type, cafe, order, detail) {
+  s.evSeq = (s.evSeq || 0) + 1;
+  s.events.push({ n: s.evSeq, t: s.clock, type, cafe: cafe || '', order: order || '', detail: detail || '' });
+  if (s.events.length > 600) s.events.splice(0, s.events.length - 600);
+}
+const ok = (x) => Object.assign({ ok: true }, x || {});
+const fail = (code, msg, x) => Object.assign({ ok: false, code, msg }, x || {});
+
+/* ---------------- actions (mutate s) ---------------- */
+const A = {
+  tick(s) { s.clock += 1; A.expire(s); return ok(); },
+  expire(s) {
+    s.orders.forEach(o => {
+      if (o.status === 'ready' && o.expiresAt != null && s.clock >= o.expiresAt) {
+        o.status = 'expired';
+        if (o.route === 'locker' && o.door) { const d = s.cafes[o.cafe].doors[o.door - 1]; if (d.order === o.id) d.state = 'clearance'; }
+        log(s, 'missed_pickup', o.cafe, o.id, o.route === 'locker' ? 'door ' + doorLabel(o.door) + ' awaiting clearance' : 'counter');
+      }
+    });
+    return ok();
+  },
+  choose(s, id, via) { log(s, 'choice', id, '', via || 'student'); return ok(); },
+  placeOrder(s, p) {
+    if (p.checkoutId && s.checkouts[p.checkoutId]) return ok({ order: getOrder(s, s.checkouts[p.checkoutId]), duplicate: true });
+    const c = CAFES[p.cafe], cs = s.cafes[p.cafe];
+    if (!c) return fail('bad_cafe', 'Unknown café.');
+    if (cs.paused) return fail('paused', c.name + ' has paused new pre-orders. Existing orders continue; walk-up is still possible.');
+    const items = (p.items || []).filter(([i, q]) => ITEM[i] && ITEM[i].cafe === p.cafe && q > 0).map(([i, q]) => [i, Math.min(5, q)]);
+    if (!items.length) return fail('empty', 'Add at least one item.');
+    const w0 = curWin(s), w = p.win;
+    if (typeof w !== 'number' || w < w0 || (w - T0) % WIN) return fail('bad_window', 'That pickup window has already passed. Choose another.');
+    const ready = estReady(s, p.cafe, w);
+    if (ready > w + WIN) return fail('too_late', 'Not enough time to prepare an order in that window.', { next: nextOpenWindow(s, p.cafe, w + WIN) });
+    if (booked(s, p.cafe, w) >= CAP) return fail('full', 'The ' + hm(w) + '–' + hm(w + WIN) + ' window is full (' + CAP + ' of ' + CAP + ' booked).', { next: nextOpenWindow(s, p.cafe, w + WIN) });
+    const natural = routeFor(items);
+    let route = natural;
+    if (p.fallback === 'counter' && natural === 'locker') route = 'counter';
+    let door = null;
+    if (route === 'locker' && w === w0) {
+      const f = freeDoors(s, p.cafe);
+      if (!f.length) return fail('doors_full', 'All five locker doors at ' + c.name + ' are occupied right now.',
+        { counter: booked(s, p.cafe, w) < CAP, next: nextOpenWindow(s, p.cafe, w + WIN) });
+      door = f[0];
+    }
+    const id = c.code + '-' + String(s.seq[p.cafe]++).padStart(4, '0');
+    let token; do { token = String(randInt(100000, 999999)); } while (s.orders.some(o => o.token === token));
+    const total = items.reduce((a, [i, q]) => a + ITEM[i].price * q, 0);
+    const o = { id, cafe: p.cafe, items, total, route, natural, win: w, estReady: ready, status: 'accepted', door: door ? door.n : null,
+      token, createdAt: s.clock, readyAt: null, expiresAt: null, collectedAt: null, owner: p.owner || 'me', cleared: false,
+      fallback: route !== natural ? 'counter' : (p.fallback === 'later' ? 'later' : null), staffSwitched: false, checkoutId: p.checkoutId || null };
+    if (door) { door.state = 'reserved'; door.order = id; }
+    s.orders.push(o);
+    if (p.checkoutId) s.checkouts[p.checkoutId] = id;
+    log(s, 'order', p.cafe, id, route + ' · window ' + hm(w) + '–' + hm(w + WIN) + (o.fallback ? ' · fallback ' + o.fallback + ' (accepted)' : ''));
+    return ok({ order: o });
+  },
+  cancel(s, id) {
+    const o = getOrder(s, id); if (!o) return fail('none', 'Order not found.');
+    if (o.status !== 'accepted') return fail('state', 'Only orders not yet in preparation can be cancelled.');
+    o.status = 'cancelled';
+    if (o.door) { const d = s.cafes[o.cafe].doors[o.door - 1]; if (d.order === o.id) { d.state = 'available'; d.order = null; } }
+    log(s, 'cancelled', o.cafe, o.id, 'reservation released');
+    return ok();
+  },
+  prepare(s, id) {
+    const o = getOrder(s, id); if (!o || o.status !== 'accepted') return fail('state', 'Order is not waiting to be prepared.');
+    o.status = 'preparing'; log(s, 'preparing', o.cafe, o.id); return ok();
+  },
+  selectDoor(s, id, n) {
+    const o = getOrder(s, id); if (!o || o.status !== 'preparing' || o.route !== 'locker') return fail('state', 'Door can only be chosen while preparing a locker order.');
+    const doors = s.cafes[o.cafe].doors, d = doors[n - 1]; if (!d) return fail('door', 'No such door.');
+    if (d.order === o.id) return ok();
+    if (d.state !== 'available') return fail('door_busy', 'Door ' + doorLabel(n) + ' is not free.');
+    if (o.door) { const old = doors[o.door - 1]; if (old.order === o.id) { old.state = 'available'; old.order = null; } }
+    d.state = 'reserved'; d.order = o.id; o.door = n;
+    log(s, 'door_assigned', o.cafe, o.id, 'door ' + doorLabel(n));
+    return ok();
+  },
+  readyLocker(s, id, chk) {
+    const o = getOrder(s, id); if (!o || o.status !== 'preparing' || o.route !== 'locker') return fail('state', 'Order is not being prepared for the locker.');
+    if (!o.door) return fail('no_door', 'Select a free door first.');
+    const d = s.cafes[o.cafe].doors[o.door - 1];
+    if (d.order !== o.id || d.state !== 'reserved') return fail('door', 'Door ' + doorLabel(o.door) + ' is not reserved for this order.');
+    if (!chk || !chk.loaded || !chk.closed) return fail('confirm', 'Confirm the items are loaded AND the door is closed before marking Ready.');
+    d.state = 'loaded'; o.status = 'ready'; o.readyAt = s.clock; o.expiresAt = s.clock + EXPIRY;
+    log(s, 'ready', o.cafe, o.id, 'locker door ' + doorLabel(o.door));
+    return ok();
+  },
+  readyCounter(s, id) {
+    const o = getOrder(s, id); if (!o || o.status !== 'preparing' || o.route !== 'counter') return fail('state', 'Order is not being prepared for the counter.');
+    o.status = 'ready'; o.readyAt = s.clock; o.expiresAt = s.clock + EXPIRY;
+    log(s, 'ready', o.cafe, o.id, 'ready at counter');
+    return ok();
+  },
+  toCounter(s, id) {
+    const o = getOrder(s, id); if (!o || o.route !== 'locker' || !['accepted', 'preparing'].includes(o.status)) return fail('state', 'Cannot move this order to the counter.');
+    if (o.door) { const d = s.cafes[o.cafe].doors[o.door - 1]; if (d.order === o.id) { d.state = 'available'; d.order = null; } }
+    o.door = null; o.route = 'counter'; o.staffSwitched = true;
+    log(s, 'moved_to_counter', o.cafe, o.id, 'staff handover instead of locker');
+    return ok();
+  },
+  handover(s, id, code) {
+    const o = getOrder(s, id); if (!o) return fail('none', 'Order not found.');
+    if (o.route !== 'counter') return fail('state', 'This order is collected from the locker.');
+    if (o.status === 'collected') { log(s, 'scan_failed', o.cafe, o.id, 'reused code at counter'); return fail('reused', 'Already collected — nothing handed over twice.'); }
+    if (o.status !== 'ready') { log(s, 'scan_failed', o.cafe, o.id, 'counter: not ready (' + o.status + ')'); return fail('state', 'Order is not Ready.'); }
+    if (String(code || '').replace(/\D/g, '') !== o.token) { log(s, 'scan_failed', o.cafe, o.id, 'counter: code mismatch'); return fail('mismatch', 'Code does not match this order. Nothing handed over.'); }
+    o.status = 'collected'; o.collectedAt = s.clock;
+    log(s, 'collection', o.cafe, o.id, 'verified staff handover');
+    return ok();
+  },
+  // Pickup kiosk: validate private token (or simulated phone pass) against this site
+  scan(s, site, p) {
+    let o = null;
+    if (p.orderId) o = getOrder(s, p.orderId);
+    else { const code = String(p.code || '').replace(/\D/g, ''); o = s.orders.find(x => x.token === code && x.status !== 'cancelled') || null; }
+    const bad = (code, msg) => { log(s, 'scan_failed', site, o ? o.id : '', code); return fail(code, msg); };
+    if (!o || o.status === 'cancelled') return bad('unknown', 'Code not recognised. Check the digits or ask staff.');
+    if (o.cafe !== site) return bad('wrong_site', 'This code belongs to ' + CAFES[o.cafe].name + ' — ' + CAFES[o.cafe].place + '. Nothing was unlocked here.');
+    if (o.route !== 'locker') return bad('counter_order', 'This order is handed over at the staffed quick-pickup counter, not the locker.');
+    if (o.status === 'accepted' || o.status === 'preparing') return bad('premature', 'The order is still ' + (o.status === 'accepted' ? 'Accepted' : 'Preparing') + '. A pickup code is issued only when it is Ready.');
+    if (o.status === 'expired') return bad('expired', 'This code expired ' + EXPIRY + ' demo minutes after Ready. Please ask staff at the counter.');
+    if (o.status === 'collected') return bad('reused', 'This code was already used. Each order can be collected once.');
+    if (o.status === 'opened') return bad('already_open', 'Door ' + doorLabel(o.door) + ' is already open — take your items and close it.');
+    const d = s.cafes[site].doors[o.door - 1];
+    if (!d || d.order !== o.id || d.state !== 'loaded') return bad('door_mismatch', 'Door state does not match. Please ask staff.');
+    d.state = 'open'; o.status = 'opened'; o.openedAt = s.clock;
+    log(s, 'door_unlocked', site, o.id, 'door ' + doorLabel(o.door) + ' (simulated)');
+    return ok({ door: o.door, order: o });
+  },
+  closeDoor(s, site, n) {
+    const d = s.cafes[site].doors[n - 1];
+    if (!d || d.state !== 'open') return fail('not_open', 'Door is not open.');
+    const o = getOrder(s, d.order);
+    d.state = 'available'; d.order = null;
+    if (o) { o.status = 'collected'; o.collectedAt = s.clock; }
+    log(s, 'collection', site, o ? o.id : '', 'locker door ' + doorLabel(n) + ' closed and released');
+    return ok();
+  },
+  clearDoor(s, site, n) {
+    const d = s.cafes[site].doors[n - 1];
+    if (!d || d.state !== 'clearance') return fail('state', 'Door is not awaiting clearance.');
+    const o = getOrder(s, d.order); if (o) o.cleared = true;
+    d.state = 'available'; d.order = null;
+    log(s, 'door_cleared', site, o ? o.id : '', 'door ' + doorLabel(n) + ' cleared by staff');
+    return ok();
+  },
+  clearCounter(s, id) {
+    const o = getOrder(s, id); if (!o || o.status !== 'expired' || o.route !== 'counter') return fail('state', 'Nothing to clear.');
+    o.cleared = true; log(s, 'counter_cleared', o.cafe, o.id, 'missed counter pickup cleared'); return ok();
+  },
+  setPaused(s, id, v) { s.cafes[id].paused = !!v; log(s, v ? 'paused' : 'resumed', id, '', 'new pre-orders ' + (v ? 'paused' : 'resumed')); return ok(); },
+  updateQueue(s, id, q) {
+    s.cafes[id].queue = Math.max(0, Math.min(40, q | 0)); s.cafes[id].lastUpdate = s.clock;
+    log(s, 'staff_update', id, '', 'observed counter queue ' + s.cafes[id].queue); return ok();
+  },
+  /* ---- demo presets ---- */
+  presetStale(s) { s.cafes.cb.lastUpdate = s.clock - (STALE_AFTER + 1); log(s, 'preset', 'cb', '', 'stale staff reading'); return ok(); },
+  presetPause(s) { CAFE_IDS.forEach(id => s.cafes[id].paused = true); log(s, 'preset', '', '', 'system pause (both cafés)'); return ok(); },
+  presetFullWindow(s) {
+    const w = curWin(s); let added = 0;
+    while (booked(s, 'cb', w) < CAP) {
+      const id = 'CB-' + String(s.seq.cb++).padStart(4, '0');
+      s.orders.push({ id, cafe: 'cb', items: [['cb-filter', 1]], total: 45, route: 'counter', natural: 'counter', win: w, estReady: estReady(s, 'cb', w),
+        status: 'accepted', door: null, token: String(randInt(100000, 999999)), createdAt: s.clock, readyAt: null, expiresAt: null, collectedAt: null,
+        owner: 'other', cleared: false, fallback: null, staffSwitched: false, checkoutId: null });
+      added++;
+    }
+    log(s, 'preset', 'cb', '', 'full window ' + hm(w) + ' (+' + added + ' simulated bookings)'); return ok({ added });
+  },
+  presetDoorsFull(s) {
+    const prev = curWin(s) - WIN; let n = 0;
+    freeDoors(s, 'cb').forEach(d => {
+      const id = 'CB-' + String(s.seq.cb++).padStart(4, '0');
+      s.orders.push({ id, cafe: 'cb', items: [['cb-water', 1]], total: 12, route: 'locker', natural: 'locker', win: prev, estReady: s.clock - 3,
+        status: 'ready', door: d.n, token: String(randInt(100000, 999999)), createdAt: s.clock - 8, readyAt: s.clock - 3, expiresAt: s.clock + EXPIRY - 3,
+        collectedAt: null, owner: 'other', cleared: false, fallback: null, staffSwitched: false, checkoutId: null });
+      d.state = 'loaded'; d.order = id; n++;
+    });
+    log(s, 'preset', 'cb', '', 'all doors occupied (+' + n + ' loaded from earlier window)'); return ok({ n });
+  },
+  presetMissed(s) {
+    let o = s.orders.filter(x => x.status === 'ready').sort((a, b) => (a.owner === 'me' ? -1 : 1) - (b.owner === 'me' ? -1 : 1) || (a.route === 'locker' ? -1 : 1))[0];
+    if (!o) {
+      const d = freeDoors(s, 'cb')[0]; if (!d) return fail('none', 'No free door to stage a missed pickup.');
+      const id = 'CB-' + String(s.seq.cb++).padStart(4, '0');
+      o = { id, cafe: 'cb', items: [['cb-bar', 1]], total: 30, route: 'locker', natural: 'locker', win: curWin(s), estReady: s.clock - EXPIRY,
+        status: 'ready', door: d.n, token: String(randInt(100000, 999999)), createdAt: s.clock - EXPIRY - 4, readyAt: null, expiresAt: null, collectedAt: null,
+        owner: 'other', cleared: false, fallback: null, staffSwitched: false, checkoutId: null };
+      s.orders.push(o); d.state = 'loaded'; d.order = id;
+    }
+    if (o.readyAt == null) o.readyAt = s.clock - EXPIRY;
+    o.expiresAt = s.clock;
+    log(s, 'preset', o.cafe, o.id, 'missed pickup (pickup time limit reached)');
+    A.expire(s); return ok({ order: o });
+  }
+};
+
+/* ---------------- acceptance checks (run on sandbox copies) ---------------- */
+function runChecks() {
+  const results = [];
+  const snap = s => { const c = clone(s); delete c.events; delete c.evSeq; return JSON.stringify(c); };
+  const T = (name, fn) => {
+    const lines = []; let pass = true;
+    const expect = (cond, msg) => { lines.push((cond ? 'PASS  ' : 'FAIL  ') + msg); if (!cond) pass = false; };
+    try { fn(expect); } catch (e) { pass = false; lines.push('ERROR ' + e.message); }
+    results.push({ name, pass, lines });
+  };
+  T('A · Sealed snack via locker, one collection, replay fails', ex => {
+    let s = seed();
+    ex(booked(s, 'cb', T0) === 3 && freeDoors(s, 'cb').length === 2, 'seed: 3 bookings in 12:20 window, 2 free doors');
+    const w = windowsFor(s, 'cb')[0];
+    ex(w.ready === T0 + 4 && w.ret === T0 + 6, 'quote: ready 12:24, projected return 12:26');
+    const r = A.placeOrder(s, { cafe: 'cb', items: [['cb-biscuit', 1]], win: T0, checkoutId: 'A1', owner: 'me' });
+    ex(r.ok && r.order.route === 'locker' && r.order.door === 4, 'order placed → locker, door 04 reserved');
+    const id = r.order.id;
+    A.prepare(s, id);
+    ex(!A.readyLocker(s, id, { loaded: true, closed: false }).ok, 'Ready blocked until loaded AND closed');
+    ex(A.readyLocker(s, id, { loaded: true, closed: true }).ok, 'staff marks Ready after load + close');
+    const o = getOrder(s, id), tok = o.token;
+    ex(s.cafes.cb.doors[3].state === 'loaded' && o.status === 'ready', 'door 04 loaded, order Ready, token issued');
+    const before = snap(s);
+    ex(A.scan(s, 'fi', { code: tok }).code === 'wrong_site' && snap(s) === before, 'wrong-site scan rejected, no state change');
+    ex(A.scan(s, 'cb', { code: tok }).ok && s.cafes.cb.doors[3].state === 'open', 'correct scan opens exactly door 04');
+    ex(s.cafes.cb.doors.filter(d => d.state === 'open').length === 1, 'only one door open');
+    ex(!A.scan(s, 'cb', { code: tok }).ok, 'double scan does not open again');
+    ex(A.closeDoor(s, 'cb', 4).ok && getOrder(s, id).status === 'collected' && s.cafes.cb.doors[3].state === 'available', 'closing records collection and frees door');
+    ex(!A.closeDoor(s, 'cb', 4).ok, 'second close (double-click) has no effect');
+    s = JSON.parse(JSON.stringify(s)); // simulated refresh
+    ex(getOrder(s, id).status === 'collected', 'state survives refresh');
+    ex(A.scan(s, 'cb', { code: tok }).code === 'reused', 'replayed token rejected after refresh');
+    ex(s.events.filter(e => e.type === 'collection' && e.order === id).length === 1, 'exactly one collection logged');
+  });
+  T('B · Mixed coffee + snack → staffed handover, no locker', ex => {
+    const s = seed(); const free0 = freeDoors(s, 'cb').length;
+    const r = A.placeOrder(s, { cafe: 'cb', items: [['cb-latte', 1], ['cb-biscuit', 1]], win: T0, checkoutId: 'B1' });
+    ex(r.ok && r.order.route === 'counter' && r.order.door === null, 'mixed basket routed to counter, no door');
+    ex(freeDoors(s, 'cb').length === free0, 'no locker allocation');
+    const id = r.order.id;
+    ex(A.prepare(s, id).ok && A.readyCounter(s, id).ok, 'staff prepares and marks Ready at counter');
+    ex(!A.handover(s, id, '000000').ok && getOrder(s, id).status === 'ready', 'wrong code: nothing handed over');
+    ex(A.handover(s, id, getOrder(s, id).token).ok && getOrder(s, id).status === 'collected', 'verified handover completes order');
+    ex(!A.handover(s, id, getOrder(s, id).token).ok, 'second handover rejected');
+  });
+  T('C · Capacity: 3 + 1 fills slot, next student offered later; cafés independent; idempotent confirm', ex => {
+    const s = seed(); const fi0 = booked(s, 'fi', T0);
+    const r1 = A.placeOrder(s, { cafe: 'cb', items: [['cb-water', 1]], win: T0, checkoutId: 'C1' });
+    const n = s.orders.length;
+    const r1b = A.placeOrder(s, { cafe: 'cb', items: [['cb-water', 1]], win: T0, checkoutId: 'C1' });
+    ex(r1.ok && r1b.duplicate && s.orders.length === n, 'repeated confirm returns same order, adds none');
+    ex(booked(s, 'cb', T0) === 4 && windowsFor(s, 'cb')[0].full, 'window 12:20–12:30 now full (4/4)');
+    const r2 = A.placeOrder(s, { cafe: 'cb', items: [['cb-tea', 1]], win: T0, checkoutId: 'C2' });
+    ex(!r2.ok && r2.code === 'full' && r2.next && r2.next.start === T0 + 10, 'next student refused, offered 12:30–12:40');
+    ex(booked(s, 'fi', T0) === fi0, 'Fiero capacity unaffected');
+    ex(A.placeOrder(s, { cafe: 'fi', items: [['fi-water', 1]], win: T0, checkoutId: 'C3' }).ok, 'Fiero still accepts in 12:20 window');
+    const c = s.orders.find(o => o.checkoutId === 'C1'); A.cancel(s, c.id);
+    ex(booked(s, 'cb', T0) === 3, 'cancelled booking releases capacity once');
+  });
+  T('D · Stale data, wrong-site/early scans, expiry, full-door consent', ex => {
+    const s = seed();
+    ex(!boardInfo(s, 'cb').stale && recommended(s) === 'cb', 'fresh: board recommends Coffee Break');
+    A.presetStale(s);
+    ex(boardInfo(s, 'cb').stale && !boardInfo(s, 'cb').verdict && recommended(s) !== 'cb', 'stale: estimate unavailable, recommendation suppressed');
+    A.updateQueue(s, 'cb', 3);
+    ex(!boardInfo(s, 'cb').stale && recommended(s) === 'cb', 'staff update restores estimate');
+    const r = A.placeOrder(s, { cafe: 'cb', items: [['cb-bar', 1]], win: T0, checkoutId: 'D1' }); const id = r.order.id;
+    let before = snap(s);
+    ex(A.scan(s, 'cb', { orderId: id }).code === 'premature' && snap(s) === before, 'early scan rejected, no state change');
+    A.prepare(s, id); A.readyLocker(s, id, { loaded: true, closed: true });
+    before = snap(s);
+    ex(A.scan(s, 'fi', { code: getOrder(s, id).token }).code === 'wrong_site' && snap(s) === before, 'wrong-site scan rejected, no state change');
+    for (let i = 0; i < EXPIRY; i++) A.tick(s);
+    const o = getOrder(s, id), d = s.cafes.cb.doors[o.door - 1];
+    ex(o.status === 'expired' && d.state === 'clearance', 'expired 10 demo min after Ready; door awaits clearance');
+    ex(A.scan(s, 'cb', { code: o.token }).code === 'expired', 'expired token rejected');
+    ex(!freeDoors(s, 'cb').some(x => x.n === d.n), 'timed-out door stays unavailable');
+    ex(A.clearDoor(s, 'cb', d.n).ok && d.state === 'available', 'staff clearance releases door');
+    const s2 = seed(); A.presetDoorsFull(s2); const n2 = s2.orders.length;
+    const f = A.placeOrder(s2, { cafe: 'cb', items: [['cb-water', 1]], win: T0, checkoutId: 'D2' });
+    ex(!f.ok && f.code === 'doors_full' && s2.orders.length === n2, 'all doors occupied: no silent booking');
+    ex(f.counter === true && f.next && f.next.start === T0 + 10, 'offers counter (capacity remains) and later window');
+    const g = A.placeOrder(s2, { cafe: 'cb', items: [['cb-water', 1]], win: T0, checkoutId: 'D2', fallback: 'counter' });
+    ex(g.ok && g.order.route === 'counter' && g.order.fallback === 'counter', 'counter fallback only after explicit acceptance');
+    ex(booked(s2, 'cb', T0) === 4, 'loaded doors from earlier window do not consume this window\'s capacity');
+  });
+  T('E · Reset restores fixtures', ex => {
+    const s = seed();
+    ex(s.clock === T0 && CAFE_IDS.every(id => s.cafes[id].doors.length === 5), 'clock 12:20, five doors per site');
+    ex(s.cafes.cb.lastUpdate === T0 && s.cafes.fi.lastUpdate === T0 - 1, 'fixed last-update timestamps 12:20 / 12:19');
+    ex(walkUp(s, 'cb').hi - s.clock === 5 && walkUp(s, 'fi').hi - s.clock === 12, 'upper bounds 5 and 12 minutes');
+    ex(verdict(walkUp(s, 'cb').hi).k === 'fits' && verdict(walkUp(s, 'fi').hi).k === 'risk', 'Coffee Break fits, Fiero risks missing class');
+    ex(seed().orders.length === 5 && JSON.stringify(seed().cafes) === JSON.stringify(seed().cafes), 'seed is deterministic');
+  });
+  return results;
+}
+
+
+/* =====================================================================
+   UI layer — store persistence, tab sync, rendering, interactions
+   ===================================================================== */
+let storageOK = false, sessionOK = false;
+try { localStorage.setItem('__cc', '1'); localStorage.removeItem('__cc'); storageOK = true; } catch (e) {}
+try { sessionStorage.setItem('__cc', '1'); sessionStorage.removeItem('__cc'); sessionOK = true; } catch (e) {}
+
+function loadStore() {
+  if (storageOK) { try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const s = JSON.parse(raw); if (s && s.v === VERSION && s.cafes) return s; } } catch (e) {} }
+  return seed();
+}
+function saveStore() { if (storageOK) { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} } }
+function defaultStudent() { return { screen: 'cafes', cafe: null, cart: {}, win: null, checkoutId: null, orderId: null, err: null }; }
+function defaultUI() {
+  return { view: 'board', drawer: false, student: defaultStudent(), staff: { cafe: 'cb', chk: {}, codes: {}, msg: null, showDone: false },
+    kiosk: { site: 'cb', pass: '', code: '', msg: null }, resetArm: false, tests: null, presetMsg: null };
+}
+function loadUI() {
+  if (sessionOK) { try { const raw = sessionStorage.getItem(UI_KEY); if (raw) { const u = Object.assign(defaultUI(), JSON.parse(raw), { drawer: false, resetArm: false, pseudoFs: false, presetMsg: null }); u.staff.msg = null; u.kiosk.msg = null; return u; } } catch (e) {} }
+  return defaultUI();
+}
+function saveUI() { if (sessionOK) { try { const u = Object.assign({}, U, { tests: null }); sessionStorage.setItem(UI_KEY, JSON.stringify(u)); } catch (e) {} } }
+
+let S = loadStore();
+let U = loadUI();
+const VIEWS = { board: 'Exit board', student: 'Student app', staff: 'Staff', kiosk: 'Pickup kiosk', kit: 'Visual kit' };
+const hv = (location.hash || '').replace('#', '').split('?')[0];
+if (VIEWS[hv]) U.view = hv;
+
+/* dispatch an action on the shared store, persist, re-render */
+function act(name, ...args) {
+  const r = A[name](S, ...args);
+  saveStore(); render();
+  return r;
+}
+
+/* cross-tab sync (same origin) */
+window.addEventListener('storage', e => {
+  if (e.key === STORE_KEY) {
+    const prevSeq = S.evSeq || 0;
+    if (e.newValue) { try { S = JSON.parse(e.newValue); } catch (x) { return; } }
+    else S = seed();
+    if ((S.evSeq || 0) < prevSeq) { const v = U.view; U = defaultUI(); U.view = v; } // demo was reset in another tab
+    render();
+  }
+});
+
+/* ---------------- icons ---------------- */
+const IC = {
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  warn: '<path d="M12 3.2L22.2 20.6H1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.6v5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.25" fill="currentColor"/>',
+  clock: '<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.3V12l3.2 2.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  box: '<path d="M3.5 8L12 4l8.5 4v8.5L12 20.5l-8.5-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 8L12 12l8.5-4M12 12v8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  boxFill: '<path d="M3.5 8L12 4l8.5 4v8.5L12 20.5l-8.5-4z" fill="currentColor"/><path d="M3.5 8L12 12l8.5-4M12 12v8.5" fill="none" stroke="var(--paper,#fff)" stroke-width="1.6" stroke-linejoin="round" opacity=".7"/>',
+  open: '<rect x="4" y="3" width="16" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 3l8 2.6V23L4 21z" fill="currentColor"/>',
+  cup: '<path d="M4.5 8h12v6.2a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 10h1.8a2.6 2.6 0 0 1 0 5.2h-1.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 21.5h15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  locker: '<rect x="5.5" y="2.5" width="13" height="19" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 8.8h13M5.5 15.2h13" stroke="currentColor" stroke-width="2"/><circle cx="15.5" cy="12" r="1.1" fill="currentColor"/>',
+  pause: '<rect x="6" y="5" width="4.2" height="14" rx="1" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1" fill="currentColor"/>',
+  walk: '<circle cx="13" cy="4.2" r="2" fill="currentColor"/><path d="M9.5 21l2.3-6.2 2.7 2.4V21M7 12.5l3-4.3 3.6.3 2.4 3.6 2.5.9M11.8 14.8l1.4-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  arrow: '<path d="M4.5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>',
+  back: '<path d="M19.5 12h-14M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>',
+  expand: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>',
+  shrink: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>',
+  scan: '<path d="M3.5 8V4.5h3.5M17 4.5h3.5V8M20.5 16v3.5H17M7 19.5H3.5V16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M6.5 12h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  dash: '<path d="M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 3.5"/>'
+};
+const ic = (n, cls) => '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + IC[n] + '</svg>';
+function qIcon(l) {
+  let h = '<svg class="qi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">';
+  for (let i = 0; i < 3; i++) { const y = 15 - i * 5.5, hh = 6.5 + i * 5.5; h += '<rect x="' + (2.5 + i * 7.2) + '" y="' + y + '" width="5" height="' + hh + '" rx="1" ' + (i < l ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.6"') + '/>'; }
+  return h + '</svg>';
+}
+const VICON = { fits: 'check', tight: 'clock', risk: 'warn' };
+function vchip(v) { return '<span class="chip ' + v.k + '">' + ic(VICON[v.k]) + v.word + '</span>'; }
+const naChip = () => '<span class="chip na">' + ic('warn') + 'Estimate unavailable</span>';
+const DOOR_META = { available: ['Available', 'check'], reserved: ['Reserved', 'clock'], loaded: ['Loaded', 'boxFill'], open: ['Open', 'open'], clearance: ['Awaiting clearance', 'warn'] };
+const STATUS_WORD = { accepted: 'Accepted', preparing: 'Preparing', ready: 'Ready', opened: 'Ready · door open', collected: 'Collected', expired: 'Missed pickup', cancelled: 'Cancelled' };
+const itemsText = items => items.map(([i, q]) => q + '× ' + ITEM[i].name).join(', ');
+const tl = n => n + ' <small>demo TL</small>';
+
+/* ================= BACKSTAGE BAR ================= */
+function renderBar() {
+  document.getElementById('bs-root').innerHTML =
+    '<header class="bs"><div class="bs-left"><span class="bs-tag">Backstage</span><nav class="bs-views" aria-label="Demo views (backstage, not part of the student app)">' +
+    Object.keys(VIEWS).map(v => '<button type="button" data-act="view" data-arg="' + v + '" aria-current="' + (U.view === v ? 'page' : 'false') + '">' + VIEWS[v] + '</button>').join('') +
+    '</nav></div><div class="bs-right"><span class="bs-clock" aria-live="polite"><small>Demo time</small><b class="num">' + hm(S.clock) + '</b></span>' +
+    '<button type="button" class="btn sm tick" data-act="tick" aria-label="Advance demo clock by one minute">+1 min</button>' +
+    '<button type="button" class="btn sm" data-act="drawer" aria-expanded="' + U.drawer + '" aria-controls="drawer">Demo controls</button></div></header>';
+}
+
+/* ================= 1. EXIT BOARD ================= */
+function renderBoard() {
+  const rec = recommended(S);
+  const rows = CAFE_IDS.map(id => {
+    const c = CAFES[id], b = boardInfo(S, id);
+    const cls = b.stale ? 'stale' : b.verdict.k;
+    const label = c.name + ', ' + c.place + '. ' + (b.stale ? 'Estimate unavailable.' : b.cong.word + ' queue, service ' + b.svc[0] + ' to ' + b.svc[1] + ' minutes, walk ' + c.walk + ' minute each way, back at this exit ' + hm(b.walkUp.lo) + ' to ' + hm(b.walkUp.hi) + ', ' + b.verdict.word + '.') + ' Last update ' + hm(b.lastUpdate) + '. Open in student app.';
+    return '<button type="button" class="brow ' + cls + '" data-act="openStudent" data-arg="' + id + '" aria-label="' + esc(label) + '">' +
+      '<span class="b-cafe"><span class="b-name">' + esc(c.name) + '</span><span class="b-place">' + esc(c.place) + '</span>' +
+      (rec === id ? '<span class="b-best">' + ic('check') + 'Best fit now</span>' : '') +
+      (b.paused ? ' <span class="b-paused">' + ic('pause') + 'Pre-orders paused · walk-up only</span>' : '') + '</span>' +
+      (b.stale
+        ? '<span class="b-cell b-queue">' + ic('dash', 'qi') + '<span><b>No reading</b><small>queue load</small></span></span><span class="b-cell"><b>—</b><small>min service</small></span>'
+        : '<span class="b-cell b-queue">' + qIcon(b.cong.lvl) + '<span><b>' + b.cong.word + '</b><small>queue load</small></span></span>' +
+          '<span class="b-cell"><b class="num">' + b.svc[0] + '–' + b.svc[1] + '</b><small>min walk-up service</small></span>') +
+      '<span class="b-cell"><b class="num">' + c.walk + '</b><small>min walk each way</small></span>' +
+      '<span class="b-cell b-ret">' + (b.stale
+        ? '<b class="b-na">Estimate unavailable</b><small>Waiting for a fresh staff update</small>'
+        : '<b class="num">' + hm(b.walkUp.lo) + '–' + hm(b.walkUp.hi) + '</b>' + vchip(b.verdict) + (b.pre ? '<span class="b-pre">Pre-order in app: back ≈ ' + hm(b.pre.ret) + '</span>' : '')) + '</span>' +
+      '<span class="b-cell"><b class="num">' + hm(b.lastUpdate) + '</b><small>' + (b.age <= 0 ? 'updated just now' : b.age + ' min ago') + '</small></span>' +
+      '</button>';
+  }).join('');
+  const fs = isFs();
+  return '<div class="board-wrap' + (U.pseudoFs ? ' pseudo-fs' : '') + '" id="board-wrap"><section class="board" aria-labelledby="b-title">' +
+    '<div class="b-head"><div><h1 class="b-title" id="b-title" tabindex="-1" data-focus-start>Ten-minute break? Check before you go.</h1>' +
+    '<p class="b-sub">From <b>Demo building exit</b> and back here. Times = walk there + walk-up service (lining up and preparation) + walk back.</p></div>' +
+    '<div class="b-clock"><span class="lbl">Demo time</span><span class="t num">' + hm(S.clock) + '</span><span class="dl">Class resumes ' + hm(DEADLINE) + '</span></div></div>' +
+    '<div class="b-cols" aria-hidden="true"><span>Café · location</span><span>Queue</span><span>Service</span><span>Walk</span><span>Back at this exit</span><span>Last update</span></div>' +
+    '<div class="stack">' + rows + '</div>' +
+    '<div class="b-foot"><div class="qr-ph" role="img" aria-label="QR placeholder. No deployment URL supplied.">QR placeholder<br>no deployment URL supplied</div>' +
+    '<div><h3>Pre-order from your phone</h3><p>Pick a pickup window and come back on time. Sealed snacks wait in a numbered locker; fresh coffee is handed over at the staffed counter.</p>' +
+    '<p>Queue = load at the order counter, not people inside. Only these two sites are listed — not every café is reachable in a break.</p><span class="b-sim">Student prototype · simulated data · fictional times</span></div>' +
+    '<div class="b-actions"><button type="button" class="btn" data-act="openStudent" data-arg="">' + ic('phone') + 'Open student view</button>' +
+    (fs ? '<button type="button" class="btn quiet" data-act="fsExit">' + ic('shrink') + 'Exit full screen</button>'
+        : '<button type="button" class="btn quiet" data-act="fsEnter">' + ic('expand') + 'Full screen</button>') + '</div></div>' +
+    '</section></div>';
+}
+function isFs() { return !!(document.fullscreenElement || U.pseudoFs); }
+
+/* ================= 2. STUDENT ================= */
+function myOrders() { return S.orders.filter(o => o.owner === 'me').slice().reverse(); }
+function cartItems() { return Object.entries(U.student.cart).filter(([i, q]) => q > 0 && ITEM[i] && ITEM[i].cafe === U.student.cafe); }
+function renderStudent() {
+  const st = U.student;
+  let body = '';
+  if (st.screen === 'menu' && st.cafe) body = stuMenu();
+  else if (st.screen === 'window' && st.cafe) body = stuWindow();
+  else if (st.screen === 'review' && st.cafe) body = stuReview();
+  else if (st.screen === 'order' && st.orderId && getOrder(S, st.orderId)) body = stuOrder();
+  else body = stuCafes();
+  const active = myOrders().find(o => ['accepted', 'preparing', 'ready', 'opened'].includes(o.status));
+  return '<div class="stu-stage"><p class="stage-note">Student phone view (390 px design width). Backstage bar above is for the demo only.</p>' +
+    '<div class="phone" role="region" aria-label="Student app"><div class="app-bar"><span><span class="wordmark">Café<span> Corner</span></span><span class="app-sim">Student prototype · simulated data</span></span>' +
+    '<span class="break-pill">Now <b>' + hm(S.clock) + '</b> · class <b>' + hm(DEADLINE) + '</b></span></div>' +
+    (active && st.screen !== 'order' ? '<div style="padding:10px 16px 0"><button type="button" class="my-order-btn" data-act="viewOrder" data-arg="' + active.id + '"><span><b class="num">' + active.id + '</b> · ' + STATUS_WORD[active.status] + '</span>' + ic('arrow') + '</button></div>' : '') +
+    body + '</div></div>';
+}
+function stuCafes() {
+  const rec = recommended(S);
+  const mine = myOrders();
+  const cards = CAFE_IDS.map(id => {
+    const c = CAFES[id], b = boardInfo(S, id), isBest = rec === id && !b.paused;
+    let est;
+    if (b.stale) est = '<div class="note warn"><p><b>' + ic('warn') + ' Estimate unavailable</b><br>Last staff update ' + hm(b.lastUpdate) + ' (' + b.age + ' min ago). No recommendation until staff refresh it.</p></div>';
+    else est = '<div class="ret-line">' + (b.pre ? '<span class="big">' + hm(b.pre.ret) + '</span><span>back at exit with pre-order</span>' + vchip(b.pre.verdict)
+      : '<span class="big">' + hm(b.walkUp.hi) + '</span><span>back at exit (walk-up, upper estimate)</span>' + vchip(b.verdict)) + '</div>' +
+      '<p class="muted" style="font-size:.88rem">Walk-up: back ' + hm(b.walkUp.lo) + '–' + hm(b.walkUp.hi) + ' (' + c.walk + ' + ' + b.svc[0] + '–' + b.svc[1] + ' + ' + c.walk + ' min).' + (b.pre ? ' Pre-order ready ≈ ' + hm(b.pre.ready) + '.' : '') + '</p>';
+    return '<article class="cafe-card' + (isBest ? ' best' : '') + '">' + (isBest ? '<div class="best-flag">' + ic('check') + 'Best fit for this break</div>' : '') +
+      '<h3>' + esc(c.name) + '</h3><p class="place">' + esc(c.place) + '</p>' +
+      (b.paused ? '<div class="note warn" style="margin-bottom:8px"><p><b>' + ic('pause') + ' New pre-orders paused by staff.</b> Existing orders continue. Walk-up is still possible.</p></div>' : '') + est +
+      '<div class="facts"><div>Walk<b>' + ic('walk') + c.walk + ' min</b>each way</div><div>Queue<b>' + (b.stale ? '—' : qIcon(b.cong.lvl) + b.cong.word) + '</b>counter load</div><div>Updated<b class="num">' + hm(b.lastUpdate) + '</b>' + (b.age <= 0 ? 'just now' : b.age + ' min ago') + '</div></div>' +
+      '<button type="button" class="btn block' + (isBest ? '' : ' ghost') + '" data-act="pickCafe" data-arg="' + id + '"' + (b.paused ? ' disabled' : '') + '>' + (b.paused ? 'Pre-orders paused' : 'Order from ' + esc(c.name)) + '</button></article>';
+  }).join('');
+  return '<div class="screen"><h2 tabindex="-1" data-focus-start>Where can you go and be back by ' + hm(DEADLINE) + '?</h2>' +
+    '<p class="muted">From Demo building exit. Estimates come from staff queue updates; fictional demo data.</p>' +
+    (mine.length ? '<div class="my-orders"><p class="eyebrow">Your orders (anonymous)</p>' + mine.slice(0, 4).map(o => '<button type="button" class="my-order-btn" data-act="viewOrder" data-arg="' + o.id + '"><span><b class="num">' + o.id + '</b> · ' + esc(CAFES[o.cafe].name) + ' · ' + STATUS_WORD[o.status] + '</span>' + ic('arrow') + '</button>').join('') + '</div>' : '') +
+    cards + howItWorks() + '</div>';
+}
+function howItWorks() {
+  return '<details class="how"><summary>Wrapped snack or fresh coffee — where do I collect?</summary><div class="how-grid">' +
+    '<div class="route locker" style="display:block">' + ic('locker') + '<b>Sealed snack or water</b><p>Goes into one of five numbered locker doors. Scan your private code, the door opens, take it, close the door.</p></div>' +
+    '<div class="route counter" style="display:block">' + ic('cup') + '<b>Fresh coffee or tea</b><p>Made to order and handed over at the staffed quick-pickup counter. Snack + coffee together stay at the counter.</p></div></div></details>';
+}
+function routeBox(items) {
+  if (!items.length) return '<div class="route"><span class="muted">' + ic('box') + '</span><p class="muted">Add items to see your pickup route.</p></div>';
+  const r = routeFor(items), mixed = r === 'counter' && items.some(([i]) => ITEM[i].kind === 'sealed');
+  if (r === 'locker') return '<div class="route locker">' + ic('locker') + '<div><b>Locker pickup · sealed items only</b><p>A numbered door is used for your order. Your private code appears only when it is Ready.</p></div></div>';
+  return '<div class="route counter">' + ic('cup') + '<div><b>Staffed quick-pickup counter</b><p>' + (mixed ? 'Contains fresh coffee, so the whole basket stays together at one staffed handover — no locker.' : 'Fresh drinks are made to order and handed over by the barista.') + '</p></div></div>';
+}
+function stuMenu() {
+  const c = CAFES[U.student.cafe], items = cartItems(), total = items.reduce((a, [i, q]) => a + ITEM[i].price * q, 0);
+  const sec = (kind, title, icon) => '<section class="menu-sec"><h3>' + ic(icon) + title + '</h3>' + c.menu.filter(m => m.kind === kind).map(m => {
+    const q = U.student.cart[m.id] || 0;
+    return '<div class="item"><div><div class="nm">' + esc(m.name) + '</div><div class="meta"><span class="price num">' + tl(m.price) + '</span>' +
+      (kind === 'sealed' ? '<span class="tag sealed">' + ic('locker') + 'Locker OK</span>' : '<span class="tag fresh">' + ic('cup') + 'Counter</span>') + '<span>' + m.note + '</span></div></div>' +
+      '<div class="stepper" role="group" aria-label="Quantity of ' + esc(m.name) + '"><button type="button" data-act="qty" data-arg="' + m.id + ':-1" aria-label="Remove one ' + esc(m.name) + '"' + (q <= 0 ? ' disabled' : '') + '>−</button>' +
+      '<output aria-live="polite">' + q + '</output><button type="button" data-act="qty" data-arg="' + m.id + ':1" aria-label="Add one ' + esc(m.name) + '"' + (q >= 5 ? ' disabled' : '') + '>+</button></div></div>';
+  }).join('') + '</section>';
+  return '<div class="screen"><button type="button" class="back" data-act="stuGo" data-arg="cafes">' + ic('back') + 'Cafés</button>' +
+    '<h2 tabindex="-1" data-focus-start>' + esc(c.name) + '</h2><p class="muted">' + esc(c.place) + ' · ' + c.walk + ' min walk each way · prices in demo TL</p>' +
+    sec('fresh', 'Fresh, made to order', 'cup') + sec('sealed', 'Sealed and shelf-stable', 'box') + '</div>' +
+    '<div class="sticky-foot">' + routeBox(items) + '<div class="total"><span>Total</span><span class="num">' + tl(total) + '</span></div>' +
+    '<button type="button" class="btn block" data-act="stuGo" data-arg="window"' + (items.length ? '' : ' disabled') + '>Choose pickup window ' + ic('arrow') + '</button></div>';
+}
+function stuWindow() {
+  const id = U.student.cafe, c = CAFES[id], ws = windowsFor(S, id), stale = isStale(S, id), st = U.student;
+  const curFull = ws[0].full || !ws[0].feasible, nxt = ws.find(w => !w.full && w.feasible);
+  const list = ws.map(w => {
+    const dis = w.full || !w.feasible, sel = st.win === w.start;
+    const dots = '<span class="cap-dots" aria-hidden="true">' + [0, 1, 2, 3].map(i => '<i class="' + (i < w.booked ? 'on' : '') + '"></i>').join('') + '</span>';
+    return '<button type="button" class="win" data-act="pickWin" data-arg="' + w.start + '" aria-pressed="' + sel + '"' + (dis ? ' disabled' : '') + '>' +
+      '<span class="w-top"><span class="w-time">' + hm(w.start) + '–' + hm(w.end) + '</span>' +
+      (w.current ? '<span class="tag">This break</span>' : '<span class="tag later">' + ic('clock') + 'After your break</span>') + '<span class="sel-mark">' + ic('check') + 'Selected</span></span>' +
+      (dis ? '<span class="w-cap">' + dots + (w.full ? '<b>Full</b> · ' + w.booked + ' of ' + CAP + ' booked' : '<b>Too late to prepare in this window</b>') + '</span>'
+        : '<span class="w-grid"><span>Estimated ready<b>' + hm(w.ready) + '</b></span><span>Back at exit<b>' + (stale ? 'Unavailable' : '≈ ' + hm(w.ret)) + '</b></span></span>' +
+          '<span class="w-cap">' + dots + w.left + ' of ' + CAP + ' slots left ' + (stale ? '' : vchip(w.verdict)) + '</span>') + '</button>';
+  }).join('');
+  return '<div class="screen"><button type="button" class="back" data-act="stuGo" data-arg="menu">' + ic('back') + 'Menu</button>' +
+    '<h2 tabindex="-1" data-focus-start>Pick a pickup window</h2>' +
+    '<p class="muted">' + esc(c.name) + ' · Ready time is separate from the window: collection starts when your order is <b>Ready</b>, never automatically at the start of the window.</p>' +
+    (stale ? '<div class="note warn"><p>' + ic('warn') + ' Staff estimate is out of date, so return times are unavailable.</p></div>' : '') +
+    (curFull && nxt ? '<div class="note warn" style="margin-bottom:12px"><p><b>' + hm(ws[0].start) + '–' + hm(ws[0].end) + ' is ' + (ws[0].full ? 'full' : 'too late to prepare') + '.</b> Next available: ' + hm(nxt.start) + '–' + hm(nxt.end) + ' (after your break).</p></div>' : '') +
+    list + '<p class="muted" style="font-size:.85rem">Each café takes at most ' + CAP + ' pre-orders per 10-minute window (locker and counter combined). Return = now + max(walk, time until ready) + 1 min handover + walk back.</p></div>' +
+    '<div class="sticky-foot"><button type="button" class="btn block" data-act="stuGo" data-arg="review"' + (ws.some(w => w.start === st.win && !w.full && w.feasible) ? '' : ' disabled') + '>Review order ' + ic('arrow') + '</button></div>';
+}
+function stuReview() {
+  const st = U.student, id = st.cafe, c = CAFES[id], items = cartItems(), total = items.reduce((a, [i, q]) => a + ITEM[i].price * q, 0);
+  const w = windowsFor(S, id).find(x => x.start === st.win);
+  if (!st.checkoutId) st.checkoutId = 'co-' + Date.now().toString(36) + '-' + randInt(1000, 9999);
+  let err = '';
+  if (st.err) {
+    const e = st.err;
+    if (e.code === 'doors_full') {
+      err = '<div class="note warn" role="alert"><p><b>' + ic('warn') + ' ' + esc(e.msg) + '</b></p><p>Nothing has been booked. You can choose one of these — only if you accept it:</p><div class="stack">' +
+        (e.counter ? '<button type="button" class="btn warn block" data-act="fallback" data-arg="counter">Accept staffed counter pickup, same window</button>' : '') +
+        (e.next ? '<button type="button" class="btn quiet block" data-act="fallback" data-arg="later:' + e.next.start + '">Accept later window ' + hm(e.next.start) + '–' + hm(e.next.end) + ' (after your break)</button>' : '') +
+        '<button type="button" class="btn ghost block" data-act="stuGo" data-arg="cafes">No thanks — back to cafés</button></div></div>';
+    } else if (e.code === 'full' || e.code === 'too_late') {
+      err = '<div class="note warn" role="alert"><p><b>' + esc(e.msg) + '</b> Nothing has been booked.</p>' + (e.next ? '<button type="button" class="btn quiet block" data-act="fallback" data-arg="later:' + e.next.start + '">Choose ' + hm(e.next.start) + '–' + hm(e.next.end) + ' instead (after your break)</button>' : '<p>No later window available.</p>') + '</div>';
+    } else err = '<div class="note bad" role="alert"><p>' + esc(e.msg) + '</p></div>';
+  }
+  return '<div class="screen"><button type="button" class="back" data-act="stuGo" data-arg="window">' + ic('back') + 'Pickup window</button>' +
+    '<h2 tabindex="-1" data-focus-start>Review and pay in demo</h2>' +
+    '<ul class="review-list">' + items.map(([i, q]) => '<li><span>' + q + '× ' + esc(ITEM[i].name) + '</span><span class="num">' + tl(ITEM[i].price * q) + '</span></li>').join('') +
+    '<li><b>Total</b><b class="num">' + tl(total) + '</b></li></ul>' + routeBox(items) +
+    (w ? '<dl class="kv" style="margin:14px 0"><dt>Café</dt><dd>' + esc(c.name) + '</dd><dt>Pickup window</dt><dd>' + hm(w.start) + '–' + hm(w.end) + '</dd><dt>Estimated ready</dt><dd>' + hm(w.ready) + '</dd><dt>Back at exit</dt><dd>' + (isStale(S, id) ? 'Unavailable (stale estimate)' : '≈ ' + hm(w.ret) + ' ' + vchip(w.verdict)) + '</dd></dl>' : '<div class="note warn"><p>Window no longer available — choose again.</p></div>') +
+    err + '</div><div class="sticky-foot"><p class="muted" style="margin:0;font-size:.85rem">Demo payment: no card, account or personal data. Nothing is charged.</p>' +
+    '<button type="button" class="btn block" data-act="pay"' + (w && items.length && !(st.err && st.err.code === 'doors_full') ? '' : ' disabled') + '>Pay ' + total + ' demo TL in demo</button></div>';
+}
+function patternSVG(token) {
+  let h = 5381; const bits = [];
+  for (let i = 0; i < 49; i++) { h = ((h << 5) + h + token.charCodeAt(i % token.length) + i) >>> 0; bits.push((h >> 7) & 1); }
+  let r = ''; bits.forEach((b, i) => { if (b) r += '<rect x="' + (i % 7) * 10 + '" y="' + Math.floor(i / 7) * 10 + '" width="10" height="10"/>'; });
+  return '<svg class="pattern" viewBox="-6 -6 82 82" role="img" aria-label="Demo pattern, not a real QR code"><rect x="-6" y="-6" width="82" height="82" fill="#fff"/><g fill="#1E4A36">' + r + '</g></svg>';
+}
+function stuOrder() {
+  const o = getOrder(S, U.student.orderId), c = CAFES[o.cafe];
+  const idx = { accepted: 0, preparing: 1, ready: 2, opened: 2, collected: 3, expired: 2, cancelled: -1 }[o.status];
+  const steps = ['Accepted', 'Preparing', 'Ready', 'Collected'].map((w, i) => {
+    let cls = i < idx || (o.status === 'collected' && i === 3) ? 'done' : i === idx ? 'now' : '';
+    if (o.status === 'expired' && i === 2) cls = 'bad';
+    const icon = cls === 'done' ? ic('check') : cls === 'bad' ? ic('warn') : '<span class="num">' + (i + 1) + '</span>';
+    return '<li class="' + cls + '"' + (cls === 'now' ? ' aria-current="step"' : '') + '><span class="dot">' + icon + '</span>' + w + '</li>';
+  }).join('');
+  const where = o.route === 'locker'
+    ? '<div class="where">' + ic('locker') + '<div><span class="muted">Pickup point</span><br><b>' + (o.door ? 'Locker door ' + doorLabel(o.door) : 'Locker door assigned when loaded') + '</b><br><small>' + esc(c.name) + ' pickup unit · ' + esc(c.place) + '</small></div></div>'
+    : '<div class="where">' + ic('cup') + '<div><span class="muted">Pickup point</span><br><b>Staffed quick-pickup counter</b><br><small>' + esc(c.name) + ' · ' + esc(c.place) + '</small></div></div>';
+  let main = '';
+  if (o.status === 'accepted' || o.status === 'preparing') {
+    main = '<div class="note"><p><b>' + (o.status === 'accepted' ? 'Order accepted.' : 'Being prepared now.') + '</b> Estimated ready ' + hm(o.estReady) + '. Your private pickup code appears here only when the order is Ready.</p></div>' +
+      (o.status === 'accepted' ? '<button type="button" class="btn ghost block" style="margin-top:10px" data-act="cancelOrder" data-arg="' + o.id + '">Cancel order (releases the slot)</button>' : '');
+  } else if (o.status === 'ready' || o.status === 'opened') {
+    main = '<div class="code-panel"><p class="eyebrow">Private pickup code — do not share</p><p class="code">' + fmtCode(o.token) + '</p>' + patternSVG(o.token) + '<p class="muted" style="font-size:.72rem;margin:-4px 0 8px">Demo pattern — not a real QR code</p>' +
+      '<p style="font-size:.9rem">' + (o.route === 'locker' ? 'Scan or type this at the ' + esc(c.name) + ' pickup unit to open door ' + doorLabel(o.door) + '.' : 'Show this to the barista at the counter. They verify it before handing over.') +
+      ' Valid until <b class="num">' + hm(o.expiresAt) + '</b> (10 demo min after Ready).</p>' +
+      (o.status === 'opened' ? '<div class="note warn"><p><b>Door ' + doorLabel(o.door) + ' is open.</b> Take your items and close the door to finish.</p></div>' : '') +
+      '<button type="button" class="btn block" data-act="goKiosk" data-arg="' + o.id + '">' + ic('scan') + (o.route === 'locker' ? 'Demo: walk to pickup unit' : 'Demo: walk to staffed counter') + '</button></div>';
+  } else if (o.status === 'collected') {
+    main = '<div class="note"><p><b>' + ic('check') + ' Collected at ' + hm(o.collectedAt) + '.</b> Walk back: ' + c.walk + ' min → at exit ≈ ' + hm(o.collectedAt + c.walk) + '. The code can no longer be used.</p></div>';
+  } else if (o.status === 'expired') {
+    main = '<div class="note bad"><p><b>' + ic('warn') + ' Missed pickup.</b> The order was held until ' + hm(o.expiresAt) + ' (demo time limit). ' + (o.route === 'locker' ? 'The door stays locked until staff clear it — ask at the counter.' : 'Ask at the counter.') + '</p></div>';
+  } else main = '<div class="note"><p>Order cancelled. The slot was released.</p></div>';
+  return '<div class="screen"><button type="button" class="back" data-act="stuGo" data-arg="cafes">' + ic('back') + 'Cafés</button>' +
+    '<p class="eyebrow">Anonymous order number</p><h2 class="order-no" tabindex="-1" data-focus-start>' + o.id + '</h2>' +
+    '<p class="muted">' + esc(itemsText(o.items)) + ' · <b class="num">' + o.total + ' demo TL</b> paid in demo</p>' +
+    (o.status === 'cancelled' ? '' : '<ol class="steps" aria-label="Order status">' + steps + '</ol>') + where +
+    (o.fallback === 'counter' ? '<p class="muted" style="font-size:.85rem">You accepted counter pickup because all locker doors were occupied.</p>' : '') +
+    (o.staffSwitched ? '<p class="muted" style="font-size:.85rem">Staff moved this order to the counter (no free door).</p>' : '') +
+    '<dl class="kv" style="margin:0 0 14px"><dt>Pickup window</dt><dd>' + hm(o.win) + '–' + hm(o.win + WIN) + '</dd><dt>Estimated ready</dt><dd>' + hm(o.estReady) + '</dd>' +
+    (o.readyAt != null ? '<dt>Ready at</dt><dd>' + hm(o.readyAt) + '</dd>' : '') + '<dt>Status</dt><dd>' + STATUS_WORD[o.status] + '</dd></dl>' + main +
+    '<button type="button" class="btn quiet block" style="margin-top:14px" data-act="newOrder">Start another order</button></div>';
+}
+
+/* ================= 3. STAFF ================= */
+function renderStaff() {
+  const id = U.staff.cafe, c = CAFES[id], cs = S.cafes[id], b = boardInfo(S, id), w0 = curWin(S);
+  const orders = S.orders.filter(o => o.cafe === id);
+  const active = orders.filter(o => ['accepted', 'preparing', 'ready', 'opened'].includes(o.status) || (o.status === 'expired' && !o.cleared)).sort((a, b2) => a.win - b2.win || a.createdAt - b2.createdAt);
+  const done = orders.filter(o => !active.includes(o)).slice().reverse();
+  const doors = cs.doors.map(d => { const [w, i] = DOOR_META[d.state]; return '<div class="dtile s-' + d.state + '"><span class="dn">' + doorLabel(d.n) + '</span>' + ic(i) + '<span>' + w + '</span>' + (d.order ? '<span class="oid">' + d.order + '</span>' : '') +
+    (d.state === 'clearance' ? '<button type="button" class="btn sm quiet" data-act="clearDoor" data-arg="' + d.n + '">Clear</button>' : '') + '</div>'; }).join('');
+  const caps = [0, 1, 2, 3].map(k => { const w = w0 + k * WIN, n = booked(S, id, w); return '<li><span>' + hm(w) + '–' + hm(w + WIN) + (k === 0 ? ' <span class="tag">now</span>' : '') + '</span><span><b>' + n + '</b> / ' + CAP + ' booked ' + (n >= CAP ? '<span class="chip risk">' + ic('warn') + 'Full</span>' : '') + '</span></li>'; }).join('');
+  const msg = U.staff.msg ? '<div class="note toast ' + (U.staff.msg.ok ? '' : 'bad') + '" role="status" style="margin-bottom:12px"><p>' + esc(U.staff.msg.text) + '</p></div>' : '';
+  return '<div class="staff"><div class="staff-head"><div><p class="eyebrow">Staff console · tablet</p><h1 tabindex="-1" data-focus-start style="font-size:1.6rem">' + esc(c.name) + ' <span class="muted" style="font-weight:400;font-size:1rem">' + esc(c.place) + '</span></h1></div>' +
+    '<div class="seg" role="group" aria-label="Filter by café">' + CAFE_IDS.map(x => '<button type="button" data-act="staffCafe" data-arg="' + x + '" aria-pressed="' + (x === id) + '">' + esc(CAFES[x].name) + '</button>').join('') + '</div></div>' + msg +
+    '<div class="staff-grid"><div class="stack">' +
+    '<section class="card"><h2 style="font-size:1.1rem">Queue reading</h2><p class="muted" style="font-size:.85rem">People in the order line at the counter — not an indoor headcount. Online orders are never counted here.</p>' +
+    '<div class="qstep"><button type="button" class="btn quiet" data-act="qAdj" data-arg="-1" aria-label="Decrease observed queue">−</button><output aria-live="polite" aria-label="Observed queue">' + (U.staff.q != null && U.staff.qCafe === id ? U.staff.q : cs.queue) + '</output><button type="button" class="btn quiet" data-act="qAdj" data-arg="1" aria-label="Increase observed queue">+</button>' +
+    '<span>' + qIcon(congestion(U.staff.q != null && U.staff.qCafe === id ? U.staff.q : cs.queue).lvl) + ' ' + congestion(U.staff.q != null && U.staff.qCafe === id ? U.staff.q : cs.queue).word + '</span></div>' +
+    '<p style="margin:10px 0 6px">Last update <b class="num">' + hm(cs.lastUpdate) + '</b> · ' + (b.age <= 0 ? 'just now' : b.age + ' min ago') + ' ' + (b.stale ? '<span class="chip na">' + ic('warn') + 'Stale — board shows "Estimate unavailable"</span>' : '') + '</p>' +
+    '<button type="button" class="btn block" data-act="publishQ">Publish queue update (' + hm(S.clock) + ')</button></section>' +
+    '<section class="card"><button type="button" class="switch" data-act="pause" aria-pressed="' + cs.paused + '"><span>' + (cs.paused ? 'New pre-orders paused' : 'Pause new pre-orders') + '<br><small style="font-weight:400">Existing orders stay intact</small></span><span class="knob" aria-hidden="true"></span></button></section>' +
+    '<section class="card"><h2 style="font-size:1.1rem">Window capacity</h2><ul class="caps">' + caps + '</ul><p class="muted" style="font-size:.82rem;margin-top:6px">Locker + counter combined, max ' + CAP + ' per window. Independent of door occupancy.</p></section>' +
+    '<section class="card"><h2 style="font-size:1.1rem">Doors 01–05 · ' + freeDoors(S, id).length + ' available</h2><div class="doors-strip">' + doors + '</div></section>' +
+    '</div><div><section><h2 style="font-size:1.2rem">Orders in progress (' + active.length + ')</h2>' + (active.length ? active.map(o => staffCard(o)).join('') : '<p class="muted">No active orders.</p>') + '</section>' +
+    '<details style="margin-top:10px"' + (U.staff.showDone ? ' open' : '') + '><summary data-act="toggleDone" style="min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer">Finished orders (' + done.length + ')</summary>' + done.map(o => staffCard(o)).join('') + '</details></div></div></div>';
+}
+function staffCard(o) {
+  const chk = U.staff.chk[o.id] || {}, cs = S.cafes[o.cafe];
+  let actions = '';
+  if (o.status === 'accepted') actions = '<button type="button" class="btn" data-act="prep" data-arg="' + o.id + '">Mark preparing</button>' + (o.route === 'locker' ? ' <button type="button" class="btn ghost sm" data-act="toCounter" data-arg="' + o.id + '">Hand over at counter instead</button>' : '');
+  else if (o.status === 'preparing' && o.route === 'locker') {
+    const opts = cs.doors.filter(d => d.state === 'available' || d.order === o.id);
+    actions = (opts.length ? '<p style="margin:6px 0 0;font-weight:600">1 · Select a free door</p><div class="door-pick" role="group" aria-label="Free doors">' + opts.map(d => '<button type="button" data-act="pickDoor" data-arg="' + o.id + ':' + d.n + '" aria-pressed="' + (o.door === d.n) + '" aria-label="Door ' + doorLabel(d.n) + '">' + doorLabel(d.n) + '</button>').join('') + '</div>'
+      : '<div class="note warn"><p>No free door. Clear a door or hand over at the counter.</p></div>') +
+      (o.door ? '<p style="margin:6px 0 0;font-weight:600">2 · Confirm door ' + doorLabel(o.door) + '</p><div class="checks"><label><input type="checkbox" data-change="chk" data-arg="' + o.id + ':loaded"' + (chk.loaded ? ' checked' : '') + '> Items loaded in door ' + doorLabel(o.door) + '</label>' +
+        '<label><input type="checkbox" data-change="chk" data-arg="' + o.id + ':closed"' + (chk.closed ? ' checked' : '') + '> Door ' + doorLabel(o.door) + ' closed</label></div>' +
+        '<button type="button" class="btn" data-act="readyLocker" data-arg="' + o.id + '"' + (chk.loaded && chk.closed ? '' : ' disabled') + '>Mark Ready (door ' + doorLabel(o.door) + ')</button> ' : '') +
+      '<button type="button" class="btn ghost sm" data-act="toCounter" data-arg="' + o.id + '">Hand over at counter instead</button>';
+  } else if (o.status === 'preparing') actions = '<button type="button" class="btn" data-act="readyCounter" data-arg="' + o.id + '">' + ic('cup') + 'Ready at counter</button>';
+  else if (o.status === 'ready' && o.route === 'counter') {
+    actions = '<form class="inline-form" data-submit="handover" data-arg="' + o.id + '"><label class="sr" for="hc-' + o.id + '">Student code for ' + o.id + '</label><input id="hc-' + o.id + '" class="code-input" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000000" data-model="staffCode" data-arg="' + o.id + '" value="' + esc(U.staff.codes[o.id] || '') + '">' +
+      '<button type="submit" class="btn">Verify &amp; hand over</button><button type="button" class="btn quiet sm" data-act="staffScan" data-arg="' + o.id + '">' + ic('scan') + 'Scan student phone (demo)</button></form><p class="meta" style="margin-top:6px">Code is hidden from staff — the student shows it. Held until ' + hm(o.expiresAt) + '.</p>';
+  } else if (o.status === 'ready') actions = '<p class="meta">In door ' + doorLabel(o.door) + ' · waiting for student · expires ' + hm(o.expiresAt) + '</p>';
+  else if (o.status === 'opened') actions = '<p class="meta">Door ' + doorLabel(o.door) + ' open at kiosk — waiting for close.</p>';
+  else if (o.status === 'expired' && !o.cleared) actions = o.route === 'locker' ? '<p class="meta">Missed pickup — clear door ' + doorLabel(o.door) + ' in the door panel.</p>' : '<button type="button" class="btn quiet sm" data-act="clearCounter" data-arg="' + o.id + '">Clear missed counter order</button>';
+  const route = o.route === 'locker' ? '<span class="tag sealed">' + ic('locker') + 'Locker' + (o.door ? ' · ' + doorLabel(o.door) : '') + '</span>' : '<span class="tag fresh">' + ic('cup') + 'Counter</span>';
+  return '<article class="ocard st-' + o.status + '" data-keep="' + o.id + '"><div class="ocard-head"><b>' + o.id + '</b><span>' + route + ' <span class="chip outline">' + STATUS_WORD[o.status] + '</span></span></div>' +
+    '<ul>' + o.items.map(([i, q]) => '<li>' + q + '× ' + esc(ITEM[i].name) + ' <span class="tag ' + ITEM[i].kind + '">' + (ITEM[i].kind === 'sealed' ? 'sealed' : 'fresh') + '</span></li>').join('') + '</ul>' +
+    '<p class="meta">Window ' + hm(o.win) + '–' + hm(o.win + WIN) + ' · est. ready ' + hm(o.estReady) + (o.owner === 'me' ? ' · from this demo phone' : ' · simulated student') + (o.fallback ? ' · fallback: ' + o.fallback : '') + '</p>' +
+    (actions ? '<div style="margin-top:8px">' + actions + '</div>' : '') + '</article>';
+}
+
+/* ================= 4. PICKUP KIOSK ================= */
+function renderKiosk() {
+  const site = U.kiosk.site, c = CAFES[site], cs = S.cafes[site];
+  const doors = cs.doors.map(d => { const [w, i] = DOOR_META[d.state]; return '<div class="ldoor s-' + d.state + '" role="listitem" aria-label="Door ' + doorLabel(d.n) + ': ' + w + '"><span class="dn">' + doorLabel(d.n) + '</span><span class="st">' + ic(i) + w + '</span>' +
+    (d.state === 'open' ? '<button type="button" class="btn sm warn" data-act="closeDoor" data-arg="' + d.n + '">Close door</button>' : '<span></span>') + '</div>'; }).join('');
+  const openDoor = cs.doors.find(d => d.state === 'open');
+  const m = U.kiosk.msg;
+  let screen;
+  if (openDoor) screen = '<div class="reader-screen open" role="status"><p class="eyebrow" style="color:#E3D9C5">Unlocked (simulated)</p><h3>Door ' + doorLabel(openDoor.n) + ' is open</h3><p>Take your items, then close the door. Collection is recorded only when the door is closed.</p><button type="button" class="btn" data-act="closeDoor" data-arg="' + openDoor.n + '">Close door ' + doorLabel(openDoor.n) + '</button></div>';
+  else if (m) screen = '<div class="reader-screen ' + (m.ok ? 'ok' : 'bad') + '" role="status"><h3>' + (m.ok ? ic('check') : ic('x')) + ' ' + esc(m.title) + '</h3><p>' + esc(m.text) + '</p>' + (m.ok ? '' : '<p style="font-size:.85rem;opacity:.9">No door was unlocked. Nothing changed.</p>') + '</div>';
+  else screen = '<div class="reader-screen" role="status"><h3>' + ic('scan') + ' Scan your pickup code</h3><p>Hold your phone to the reader or type the 6-digit code. Codes are issued only when an order is Ready.</p><p style="font-size:.85rem;opacity:.85">Hot drinks are handed over at the staffed counter, not here.</p></div>';
+  const passes = myOrders().filter(o => o.status !== 'cancelled');
+  return '<div class="kiosk"><div class="staff-head"><div><p class="eyebrow">Pickup unit · ambient locker</p><h1 tabindex="-1" data-focus-start style="font-size:1.6rem">' + esc(c.name) + ' <span class="muted" style="font-weight:400;font-size:1rem">' + esc(c.place) + '</span></h1></div>' +
+    '<div class="seg" role="group" aria-label="Kiosk site (backstage)">' + CAFE_IDS.map(x => '<button type="button" data-act="kioskSite" data-arg="' + x + '" aria-pressed="' + (x === site) + '">' + esc(CAFES[x].name) + '</button>').join('') + '</div></div>' +
+    '<div class="kiosk-unit"><div><div class="locker-unit" role="list" aria-label="Doors 01 to 05">' + doors + '</div>' +
+    '<div class="legend" style="margin-top:8px"><span>' + ic('check') + 'Available</span><span>' + ic('clock') + 'Reserved</span><span>' + ic('boxFill') + 'Loaded</span><span>' + ic('open') + 'Open</span><span>' + ic('warn') + 'Awaiting clearance</span></div></div>' +
+    '<div class="reader" data-keep="reader">' + screen +
+    '<section class="card"><h2 style="font-size:1.05rem">' + ic('phone') + ' Simulate phone scan</h2>' +
+    (passes.length ? '<div class="inline-form"><label class="sr" for="pass-sel">Phone pass to scan</label><select id="pass-sel" class="code-input" style="width:auto;letter-spacing:0;font-size:1rem" data-model="pass">' +
+      passes.map(o => '<option value="' + o.id + '"' + (U.kiosk.pass === o.id ? ' selected' : '') + '>' + o.id + ' · ' + esc(CAFES[o.cafe].name) + ' · ' + STATUS_WORD[o.status] + (['accepted', 'preparing'].includes(o.status) ? ' (no code yet)' : '') + '</option>').join('') +
+      '</select><button type="button" class="btn" data-act="scanPass"' + (openDoor ? ' disabled' : '') + '>' + ic('scan') + 'Scan phone</button></div>' : '<p class="muted">No orders on the demo phone yet. Place one in the Student app.</p>') +
+    '</section><section class="card"><h2 style="font-size:1.05rem">Type code manually</h2><form class="inline-form" data-submit="manual"><label class="sr" for="man-code">6-digit pickup code</label>' +
+    '<input id="man-code" class="code-input" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000000" data-model="kcode" value="' + esc(U.kiosk.code) + '"><button type="submit" class="btn"' + (openDoor ? ' disabled' : '') + '>Enter code</button></form>' +
+    '<p class="muted" style="font-size:.82rem;margin-top:8px">Simulation only — no real lock commands. Wrong-site, early, expired and reused codes are rejected without changing anything.</p></section></div></div></div>';
+}
+
+/* ================= DRAWER (backstage controls) ================= */
+function renderDrawer() {
+  const root = document.getElementById('drawer-root');
+  if (!U.drawer) { root.innerHTML = ''; return; }
+  const ev = S.events.slice(-40).reverse();
+  const counts = {}; S.events.forEach(e => counts[e.type] = (counts[e.type] || 0) + 1);
+  const tests = U.tests ? '<ol class="tests">' + U.tests.map(t => '<li><span class="' + (t.pass ? 'pass' : 'fail') + '">' + (t.pass ? 'PASS' : 'FAIL') + '</span> ' + esc(t.name) + '<pre>' + esc(t.lines.join('\n')) + '</pre></li>').join('') + '</ol>' : '';
+  root.innerHTML = '<div class="scrim" data-act="drawer"></div><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title">' +
+    '<div class="row" style="justify-content:space-between"><h2 id="dr-title" tabindex="-1">Demo controls</h2><button type="button" class="btn quiet sm" data-act="drawer">' + ic('x') + 'Close</button></div>' +
+    '<p class="muted" style="font-size:.85rem">Backstage only — never shown on student screens. All data simulated. ' + (storageOK ? 'State persists on refresh and syncs to other tabs of this file.' : 'Browser storage unavailable: state is in memory for this tab.') + '</p>' +
+    '<section><div class="row"><button type="button" class="btn ' + (U.resetArm ? 'warn' : 'quiet') + '" data-act="reset">' + (U.resetArm ? 'Click again to reset everything' : 'Reset demo') + '</button><button type="button" class="btn quiet" data-act="tick">+1 min (now ' + hm(S.clock) + ')</button></div></section>' +
+    '<section><h3>Failure-case presets</h3>' + (U.presetMsg ? '<div class="note" role="status" style="margin-bottom:8px"><p>' + esc(U.presetMsg) + '</p></div>' : '') + '<div class="presets">' +
+    '<button type="button" class="btn quiet" data-act="preset" data-arg="presetStale">' + ic('clock') + 'Stale reading · Coffee Break</button>' +
+    '<button type="button" class="btn quiet" data-act="preset" data-arg="presetPause">' + ic('pause') + 'System pause · both cafés</button>' +
+    '<button type="button" class="btn quiet" data-act="preset" data-arg="presetFullWindow">' + ic('warn') + 'Full window · Coffee Break</button>' +
+    '<button type="button" class="btn quiet" data-act="preset" data-arg="presetDoorsFull">' + ic('locker') + 'All doors occupied · Coffee Break</button>' +
+    '<button type="button" class="btn quiet" data-act="preset" data-arg="presetMissed">' + ic('x') + 'Missed pickup (expire Ready order)</button>' +
+    '<button type="button" class="btn quiet" data-act="resume">' + ic('check') + 'Resume both cafés</button></div></section>' +
+    '<section><h3>Automated acceptance checks</h3><p class="muted" style="font-size:.85rem">Runs tests A–E on a sandbox copy; your demo state is untouched.</p><button type="button" class="btn quiet" data-act="runTests">Run checks</button>' + tests + '</section>' +
+    '<section><h3>Anonymous event log</h3><p class="muted" style="font-size:.85rem">Counts so far — choice ' + (counts.choice || 0) + ' · order ' + (counts.order || 0) + ' · ready ' + (counts.ready || 0) + ' · failed scan ' + (counts.scan_failed || 0) + ' · collection ' + (counts.collection || 0) + '. Simulated demo events, not survey results or measured impact.</p>' +
+    '<button type="button" class="btn quiet" data-act="csv">Export CSV (simulated)</button>' +
+    '<table class="log" style="margin-top:10px"><thead><tr><th>Demo time</th><th>Event</th><th>Café</th><th>Order</th><th>Detail</th></tr></thead><tbody>' +
+    (ev.length ? ev.map(e => '<tr><td class="num">' + hm(e.t) + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.cafe ? CAFES[e.cafe] ? CAFES[e.cafe].code : e.cafe : '') + '</td><td class="num">' + esc(e.order) + '</td><td>' + esc(e.detail) + '</td></tr>').join('') : '<tr><td colspan="5" class="muted">No events yet.</td></tr>') + '</tbody></table></section>' +
+    '<section><h3>Project numbers (backstage only)</h3><dl class="numbers"><dt>Pilot sites</dt><dd>2 cafés</dd><dt>Doors per unit</dt><dd>5</dd><dt>Allowance per fitted unit</dt><dd>35,000 TL</dd><dt>Funding request (rounded)</dt><dd>128,000 TL</dd>' +
+    '<dt>Study TARGET: break-time reduction</dt><dd>60% (target)</dd><dt>Study TARGET: positive feedback</dt><dd>80% (target)</dd></dl><p class="muted" style="font-size:.82rem;margin-top:6px">Targets are goals for the planned study, not measured results.</p></section>' +
+    '</aside>';
+}
+
+/* ================= RENDER ================= */
+function keyOf(el) {
+  if (!el || el === document.body) return null;
+  if (el.id) return '#' + CSS.escape(el.id);
+  if (el.dataset && (el.dataset.act || el.dataset.change)) {
+    const a = el.dataset.act ? '[data-act="' + el.dataset.act + '"]' : '[data-change="' + el.dataset.change + '"]';
+    return a + (el.dataset.arg != null ? '[data-arg="' + CSS.escape(el.dataset.arg) + '"]' : '');
+  }
+  return null;
+}
+let lastView = null;
+function render() {
+  const ae = document.activeElement, k = keyOf(ae), keepEl = ae && ae.closest && ae.closest('[data-keep]'), keep = keepEl ? keepEl.dataset.keep : null, inMain = ae && document.getElementById('main').contains(ae), inDrawer = ae && ae.closest && ae.closest('#drawer');
+  renderBar();
+  const bar = document.querySelector(".bs"); if (bar) document.documentElement.style.setProperty("--bs-h", bar.offsetHeight + "px");
+  const main = document.getElementById('main');
+  let html = '';
+  if (U.view === 'board') html = renderBoard();
+  else if (U.view === 'student') html = renderStudent();
+  else if (U.view === 'staff') html = renderStaff();
+  else if (U.view === 'kiosk') html = renderKiosk();
+  else html = renderKit();
+  main.innerHTML = html;
+  if (U.view === 'kit') afterKit();
+  document.body.classList.toggle('fs-on', isFs());
+  Object.keys(VIEWS).forEach(v => document.body.classList.toggle('v-' + v, U.view === v));
+  renderDrawer();
+  saveUI();
+  // focus restoration for keyboard users
+  if (k && !pendingFocus) { const el = document.querySelector(k); if (el && !el.disabled) { el.focus({ preventScroll: true }); lastView = U.view; return; } }
+  if (keep && !pendingFocus) { const card = document.querySelector('[data-keep="' + keep + '"]'); const t = card && [...card.querySelectorAll('button,input,select')].find(x => !x.disabled); if (t) { t.focus({ preventScroll: true }); pendingFocus = false; return; } }
+  if ((inMain || pendingFocus) && !inDrawer) { const f = main.querySelector('[data-focus-start]'); if (f) f.focus({ preventScroll: !pendingFocus }); if (pendingFocus) window.scrollTo(0, 0); }
+  else if (inDrawer) { const f = document.getElementById('dr-title'); if (f) f.focus(); }
+  pendingFocus = false; lastView = U.view;
+}
+let pendingFocus = false;
+function go(view) { if (view !== U.view) { U.kiosk.msg = null; U.staff.msg = null; } U.view = view; pendingFocus = true; try { history.replaceState(null, '', '#' + view); } catch (e) {} render(); }
+
+/* ================= INTERACTIONS ================= */
+const H = {
+  view: v => go(v),
+  tick: () => act('tick'),
+  drawer: () => { U.drawer = !U.drawer; U.resetArm = false; render(); if (U.drawer) { const t = document.getElementById('dr-title'); t && t.focus(); } else { const b = document.querySelector('[data-act="drawer"]'); b && b.focus(); } },
+  reset: () => {
+    if (!U.resetArm) { U.resetArm = true; render(); clearTimeout(H._rt); H._rt = setTimeout(() => { U.resetArm = false; if (U.drawer) render(); }, 5000); return; }
+    S = seed(); saveStore();
+    const view = U.view; U = defaultUI(); U.view = view; U.drawer = true; U.presetMsg = 'Demo reset: 12:20, fixed bookings, five doors per site.';
+    render();
+  },
+  preset: name => { const r = act(name); U.presetMsg = r.ok ? 'Preset applied: ' + ({ presetStale: 'Coffee Break reading is now ' + (STALE_AFTER + 1) + ' min old', presetPause: 'both cafés paused for new pre-orders', presetFullWindow: 'Coffee Break current window filled', presetDoorsFull: 'all Coffee Break doors occupied by an earlier window', presetMissed: 'a Ready order expired; door awaits clearance' }[name]) + '.' : r.msg; render(); },
+  resume: () => { CAFE_IDS.forEach(id => A.setPaused(S, id, false)); saveStore(); U.presetMsg = 'Both cafés accept new pre-orders.'; render(); },
+  runTests: () => { U.tests = runChecks(); render(); },
+  csv: () => exportCSV(),
+  fsEnter: () => enterFs(),
+  fsExit: () => exitFs(),
+  openStudent: id => {
+    U.student = Object.assign(defaultStudent(), { cart: {} });
+    if (id) { A.choose(S, id, 'exit board'); saveStore(); U.student.cafe = id; U.student.screen = 'menu'; }
+    if (isFs()) exitFs();
+    go('student');
+  },
+  pickCafe: id => { if (U.student.cafe !== id) U.student.cart = {}; U.student.cafe = id; U.student.screen = 'menu'; U.student.err = null; A.choose(S, id, 'student app'); saveStore(); pendingFocus = true; render(); },
+  qty: arg => { const [i, d] = arg.split(':'); const q = Math.max(0, Math.min(5, (U.student.cart[i] || 0) + Number(d))); U.student.cart[i] = q; U.student.checkoutId = null; render(); },
+  stuGo: scr => {
+    const st = U.student; st.err = null;
+    if (scr === 'window') { const ws = windowsFor(S, st.cafe); if (!ws.some(w => w.start === st.win && !w.full && w.feasible)) { const f = ws[0]; st.win = f && !f.full && f.feasible ? f.start : null; } }
+    if (scr === 'cafes') st.checkoutId = null;
+    st.screen = scr; pendingFocus = true; render();
+  },
+  pickWin: w => { U.student.win = Number(w); U.student.checkoutId = null; render(); },
+  pay: () => placeFromCart(null),
+  fallback: arg => {
+    if (arg === 'counter') return placeFromCart('counter');
+    const w = Number(arg.split(':')[1]); U.student.win = w; U.student.checkoutId = null; U.student.err = null; placeFromCart('later');
+  },
+  viewOrder: id => { U.student.orderId = id; U.student.screen = 'order'; pendingFocus = true; if (U.view !== 'student') go('student'); else render(); },
+  cancelOrder: id => { act('cancel', id); },
+  newOrder: () => { U.student = defaultStudent(); pendingFocus = true; render(); },
+  goKiosk: id => {
+    const o = getOrder(S, id); if (!o) return;
+    if (o.route === 'locker') { U.kiosk.site = o.cafe; U.kiosk.pass = o.id; go('kiosk'); }
+    else { U.staff.cafe = o.cafe; go('staff'); }
+  },
+  staffCafe: id => { U.staff.cafe = id; U.staff.q = null; U.staff.msg = null; render(); },
+  qAdj: d => { const id = U.staff.cafe; const cur = U.staff.q != null && U.staff.qCafe === id ? U.staff.q : S.cafes[id].queue; U.staff.q = Math.max(0, Math.min(40, cur + Number(d))); U.staff.qCafe = id; render(); },
+  publishQ: () => { const id = U.staff.cafe; const q = U.staff.q != null && U.staff.qCafe === id ? U.staff.q : S.cafes[id].queue; U.staff.q = null; U.staff.msg = { ok: true, text: 'Queue reading ' + q + ' published at ' + hm(S.clock) + '. Board estimate refreshed.' }; act('updateQueue', id, q); },
+  pause: () => { const id = U.staff.cafe; U.staff.msg = { ok: true, text: S.cafes[id].paused ? 'New pre-orders resumed.' : 'New pre-orders paused. Existing orders continue.' }; act('setPaused', id, !S.cafes[id].paused); },
+  prep: id => staffDo('prepare', id, 'marked Preparing'),
+  pickDoor: arg => { const [id, n] = arg.split(':'); U.staff.chk[id] = {}; staffDo('selectDoor', id, 'door ' + doorLabel(Number(n)) + ' selected', Number(n)); },
+  readyLocker: id => { staffDo('readyLocker', id, 'Ready — student can now see the private code', U.staff.chk[id] || {}); delete U.staff.chk[id]; },
+  readyCounter: id => staffDo('readyCounter', id, 'Ready at counter'),
+  toCounter: id => staffDo('toCounter', id, 'moved to staffed counter handover'),
+  staffScan: id => { const o = getOrder(S, id); if (o) handoverWith(id, o.token, true); },
+  clearDoor: n => staffDo('clearDoorUI', n, ''),
+  clearCounter: id => staffDo('clearCounter', id, 'missed counter order cleared'),
+  toggleDone: () => { U.staff.showDone = !U.staff.showDone; saveUI(); },
+  kioskSite: id => { U.kiosk.site = id; U.kiosk.msg = null; render(); },
+  scanPass: () => { const sel = document.getElementById('pass-sel'); const id = sel ? sel.value : U.kiosk.pass; U.kiosk.pass = id; kioskResult(A.scan(S, U.kiosk.site, { orderId: id })); },
+  closeDoor: n => { const r = act('closeDoor', U.kiosk.site, Number(n)); U.kiosk.msg = r.ok ? { ok: true, title: 'Collected — door ' + doorLabel(Number(n)) + ' closed', text: 'Collection recorded once. The door is available again. Enjoy, and head back to class.' } : null; render(); },
+  kitJump: id => { const el = document.getElementById(id); if (el) { el.scrollIntoView({ block: 'start' }); const h = el.querySelector('h2'); h && h.focus({ preventScroll: true }); } },
+  kitSvg: id => downloadSVG(id),
+  kitPrint: id => printPanel(id),
+  copyPrompt: id => { const t = document.getElementById(id); if (!t) return; t.select(); let okc = false; try { okc = document.execCommand('copy'); } catch (e) {} if (navigator.clipboard) navigator.clipboard.writeText(t.value).catch(() => {}); const b = document.querySelector('[data-act="copyPrompt"][data-arg="' + id + '"]'); if (b) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy prompt'; }, 1600); } }
+};
+A.clearDoorUI = (s, n) => A.clearDoor(s, U.staff.cafe, n);
+function staffDo(name, id, okText, extra) {
+  const r = act(name, id, extra);
+  U.staff.msg = r.ok ? (okText ? { ok: true, text: (typeof id === 'string' ? id + ' ' : 'Door ' + doorLabel(id) + ' ') + okText + '.' } : { ok: true, text: 'Door ' + doorLabel(id) + ' cleared and available.' }) : { ok: false, text: r.msg };
+  render(); return r;
+}
+function handoverWith(id, code, viaScan) {
+  const r = act('handover', id, code);
+  U.staff.msg = r.ok ? { ok: true, text: id + ' verified' + (viaScan ? ' by scan' : '') + ' and handed over. Collection recorded.' } : { ok: false, text: r.msg };
+  if (r.ok) delete U.staff.codes[id];
+  render();
+}
+function kioskResult(r) {
+  const T = { unknown: 'Code not recognised', wrong_site: 'Wrong pickup unit', counter_order: 'Collect at the counter', premature: 'Not ready yet', expired: 'Code expired', reused: 'Already collected', already_open: 'Door already open', door_mismatch: 'Please ask staff' };
+  U.kiosk.msg = r.ok ? { ok: true, title: 'Door ' + doorLabel(r.door) + ' unlocked', text: '' } : { ok: false, title: T[r.code] || 'Rejected', text: r.msg };
+  U.kiosk.code = '';
+  saveStore(); render();
+}
+function placeFromCart(fallback) {
+  const st = U.student;
+  if (!st.checkoutId) st.checkoutId = 'co-' + Date.now().toString(36) + '-' + randInt(1000, 9999);
+  const r = A.placeOrder(S, { cafe: st.cafe, items: cartItems(), win: st.win, checkoutId: st.checkoutId, owner: 'me', fallback });
+  saveStore();
+  if (r.ok) { st.orderId = r.order.id; st.screen = 'order'; st.cart = {}; st.checkoutId = null; st.err = null; st.win = null; pendingFocus = true; }
+  else { st.err = { code: r.code, msg: r.msg, counter: r.counter, next: r.next ? { start: r.next.start, end: r.next.end } : null }; st.screen = 'review'; if (r.code === 'full' || r.code === 'too_late' || r.code === 'doors_full') { /* keep checkout id: nothing booked */ } }
+  render();
+  if (!r.ok) { const a = document.querySelector('[role="alert"] button'); if (a) a.focus(); }
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  if (el.tagName === 'SUMMARY') { setTimeout(() => H[el.dataset.act] && H[el.dataset.act](el.dataset.arg), 0); return; }
+  const fn = H[el.dataset.act]; if (!fn) return;
+  e.preventDefault(); fn(el.dataset.arg, el);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.change === 'chk') { const [id, k] = el.dataset.arg.split(':'); U.staff.chk[id] = Object.assign({}, U.staff.chk[id], { [k]: el.checked }); render(); }
+  if (el.dataset.model === 'pass') { U.kiosk.pass = el.value; saveUI(); }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.model === 'kcode') U.kiosk.code = el.value;
+  if (el.dataset.model === 'staffCode') U.staff.codes[el.dataset.arg] = el.value;
+});
+document.addEventListener('submit', e => {
+  const f = e.target; if (!f.dataset.submit) return;
+  e.preventDefault();
+  if (f.dataset.submit === 'manual') kioskResult(A.scan(S, U.kiosk.site, { code: U.kiosk.code }));
+  if (f.dataset.submit === 'handover') handoverWith(f.dataset.arg, U.staff.codes[f.dataset.arg] || '', false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (U.drawer) { H.drawer(); } else if (U.pseudoFs) exitFs(); }
+});
+window.addEventListener('resize', () => { const bar = document.querySelector(".bs"); if (bar) document.documentElement.style.setProperty("--bs-h", bar.offsetHeight + "px"); });
+window.addEventListener('hashchange', () => { const v = location.hash.replace('#', '').split('?')[0]; if (VIEWS[v] && v !== U.view) go(v); });
+
+/* ---- full screen (with fallback for embedded previews) ---- */
+function enterFs() {
+  const el = document.getElementById('board-wrap');
+  const fallback = () => { if (!document.fullscreenElement && !U.pseudoFs) { U.pseudoFs = true; render(); const b = document.querySelector('[data-act="fsExit"]'); b && b.focus(); } };
+  if (el && el.requestFullscreen && document.fullscreenEnabled) { el.requestFullscreen().then(() => setTimeout(fallback, 300)).catch(fallback); setTimeout(fallback, 700); }
+  else { U.pseudoFs = true; render(); }
+}
+function exitFs() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  U.pseudoFs = false; render();
+}
+document.addEventListener('fullscreenchange', () => { render(); const b = document.querySelector('[data-act="fsExit"],[data-act="fsEnter"]'); b && b.focus(); });
+
+/* ---- CSV export (simulated) ---- */
+function exportCSV() {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = ['# SIMULATED DEMO DATA - The Cafe Corner COMD 358 student prototype. Not survey results, not measured impact.',
+    'event_no,demo_time,event,cafe,order_ref,detail'];
+  S.events.forEach(e => lines.push([e.n, hm(e.t), e.type, e.cafe ? CAFES[e.cafe] ? CAFES[e.cafe].name : e.cafe : '', e.order, e.detail].map(q).join(',')));
+  download('cafe-corner-SIMULATED-events.csv', '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function download(name, content, type) {
+  const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+}
+
+
+
+/* =====================================================================
+   VISUAL KIT — vector panels. Interface text is real SVG text, set from
+   the same model (seed state 12:20) so artwork and app always agree.
+   ===================================================================== */
+const FF = 'font-family="Segoe UI, Seravek, Gill Sans Nova, Ubuntu, Calibri, Noto Sans, DejaVu Sans, sans-serif"';
+const C = { ivory: '#F6F1E6', paper: '#FFFDF8', sand: '#ECE4D3', line: '#D6CBB6', ink: '#22221F', ink2: '#3F3E39', muted: '#5C584F', forest: '#1E4A36', forest2: '#2B6248', forest3: '#3F8F67', amber: '#E3A13A', amberInk: '#744400', bbg: '#1A1B18', brow: '#25261F', bline: '#3A3B33', bmuted: '#BDB6A7' };
+const T = (x, y, size, txt, o) => { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + (o.fill || C.ink) + '"' + (o.w ? ' font-weight="' + o.w + '"' : '') + (o.a ? ' text-anchor="' + o.a + '"' : '') + (o.ls ? ' letter-spacing="' + o.ls + '"' : '') + (o.st ? ' font-style="' + o.st + '"' : '') + ' ' + FF + '>' + esc(txt) + '</text>'; };
+const svgOpen = (w, h, title, id) => '<svg xmlns="http://www.w3.org/2000/svg" class="art" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-labelledby="' + id + '"><title id="' + id + '">' + esc(title) + '</title>';
+const checkPath = (x, y, s, col) => '<path d="M' + x + ' ' + (y + s * .5) + 'l' + s * .35 + ' ' + s * .35 + 'l' + s * .65 + '-' + s * .75 + '" fill="none" stroke="' + col + '" stroke-width="' + Math.max(2, s * .16) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+const warnPath = (x, y, s, col) => '<path d="M' + (x + s / 2) + ' ' + y + 'L' + (x + s) + ' ' + (y + s * .9) + 'H' + x + 'Z" fill="none" stroke="' + col + '" stroke-width="' + Math.max(2, s * .11) + '" stroke-linejoin="round"/><path d="M' + (x + s / 2) + ' ' + (y + s * .35) + 'v' + s * .25 + '" stroke="' + col + '" stroke-width="' + Math.max(2, s * .12) + '" stroke-linecap="round"/><circle cx="' + (x + s / 2) + '" cy="' + (y + s * .74) + '" r="' + s * .06 + '" fill="' + col + '"/>';
+const bars = (x, y, s, lvl, col) => { let h = ''; for (let i = 0; i < 3; i++) { const bh = s * (.3 + i * .23), bx = x + i * s * .34, by = y + s - bh; h += '<rect x="' + bx + '" y="' + by + '" width="' + s * .22 + '" height="' + bh + '" rx="2" ' + (i < lvl ? 'fill="' + col + '"' : 'fill="none" stroke="' + col + '" stroke-width="2"') + '/>'; } return h; };
+
+/* ---------- (a) exit-board panel ---------- */
+function svgBoard() {
+  const s = seed(), rec = recommended(s);
+  let g = svgOpen(1600, 900, 'Exit-board panel, 16:9. Seed state at 12:20 demo time.', 't-kb') + '<rect width="1600" height="900" fill="' + C.bbg + '"/>';
+  g += T(70, 108, 54, 'Ten-minute break? Check before you go.', { fill: C.ivory, w: 700 });
+  g += T(70, 156, 24, 'From Demo building exit and back here · walk there + walk-up service (line + preparation) + walk back', { fill: C.bmuted });
+  g += T(1530, 74, 18, 'DEMO TIME', { fill: C.bmuted, a: 'end', ls: 3, w: 700 }) + T(1530, 160, 92, hm(s.clock), { fill: C.ivory, a: 'end', w: 700 });
+  g += '<rect x="1272" y="180" width="258" height="42" rx="9" fill="' + C.ivory + '"/>' + T(1401, 209, 22, 'Class resumes ' + hm(DEADLINE), { fill: C.bbg, a: 'middle', w: 700 });
+  [['CAFÉ · LOCATION', 104], ['QUEUE', 580], ['SERVICE', 790], ['WALK', 945], ['BACK AT THIS EXIT', 1095], ['LAST UPDATE', 1385]].forEach(([t, x]) => g += T(x, 266, 16, t, { fill: C.bmuted, ls: 2.4, w: 700 }));
+  CAFE_IDS.forEach((id, k) => {
+    const c = CAFES[id], b = boardInfo(s, id), y = 284 + k * 232, fits = b.verdict.k === 'fits';
+    g += '<rect x="70" y="' + y + '" width="1460" height="212" rx="16" fill="' + C.brow + '" stroke="' + C.bline + '" stroke-width="2"/><rect x="70" y="' + y + '" width="14" height="212" rx="4" fill="' + (fits ? C.forest3 : C.amber) + '"/>';
+    g += T(108, y + 84, 56, c.name, { fill: C.ivory, w: 700 }) + T(108, y + 126, 25, c.place, { fill: C.bmuted });
+    if (rec === id) g += '<rect x="108" y="' + (y + 146) + '" width="196" height="38" rx="19" fill="' + C.forest3 + '"/>' + checkPath(124, y + 155, 18, '#fff') + T(150, y + 172, 20, 'Best fit now', { fill: '#fff', w: 700 });
+    g += bars(580, y + 64, 42, b.cong.lvl, C.ivory) + T(632, y + 100, 34, b.cong.word, { fill: C.ivory, w: 700 }) + T(580, y + 138, 19, 'queue load', { fill: C.bmuted });
+    g += T(790, y + 102, 52, b.svc[0] + '–' + b.svc[1], { fill: C.ivory, w: 700 }) + T(790, y + 138, 19, 'min service', { fill: C.bmuted });
+    g += T(945, y + 102, 52, String(c.walk), { fill: C.ivory, w: 700 }) + T(945, y + 138, 19, 'min', { fill: C.bmuted }) + T(945, y + 162, 19, 'each way', { fill: C.bmuted });
+    g += T(1095, y + 98, 42, hm(b.walkUp.lo) + '–' + hm(b.walkUp.hi), { fill: C.ivory, w: 700 });
+    const cw = fits ? 214 : 262;
+    g += '<rect x="1095" y="' + (y + 116) + '" width="' + cw + '" height="40" rx="20" fill="' + (fits ? C.forest3 : C.amber) + '"/>' + (fits ? checkPath(1111, y + 126, 18, '#fff') : warnPath(1109, y + 124, 22, C.ink)) +
+      T(1139, y + 143, 20, b.verdict.word, { fill: fits ? '#fff' : C.ink, w: 700 });
+    if (b.pre) g += T(1095, y + 188, 19, 'Pre-order in app: back ≈ ' + hm(b.pre.ret), { fill: C.bmuted });
+    g += T(1385, y + 102, 44, hm(b.lastUpdate), { fill: C.ivory, w: 700 }) + T(1385, y + 138, 19, b.age <= 0 ? 'just now' : b.age + ' min ago', { fill: C.bmuted });
+  });
+  g += '<line x1="70" y1="756" x2="1530" y2="756" stroke="' + C.bline + '" stroke-width="2"/>';
+  g += '<rect x="70" y="774" width="104" height="104" rx="10" fill="none" stroke="' + C.bmuted + '" stroke-width="3" stroke-dasharray="9 7"/>' + T(122, 818, 14, 'QR', { fill: C.bmuted, a: 'middle', w: 700 }) + T(122, 836, 12, 'placeholder', { fill: C.bmuted, a: 'middle' }) + T(122, 852, 11, 'no URL supplied', { fill: C.bmuted, a: 'middle' });
+  g += T(204, 806, 30, 'Pre-order from your phone', { fill: C.ivory, w: 700 }) + T(204, 840, 20, 'Sealed snacks → numbered locker door · fresh coffee → staffed counter', { fill: C.bmuted }) + T(204, 868, 18, 'Queue = load at the order counter, not people inside · fictional demo times', { fill: C.bmuted });
+  g += '<rect x="1256" y="778" width="274" height="56" rx="10" fill="' + C.ivory + '"/>' + T(1393, 814, 22, 'Open student view', { fill: C.bbg, a: 'middle', w: 700 });
+  g += '<rect x="1256" y="846" width="274" height="30" rx="15" fill="none" stroke="' + C.bline + '" stroke-width="1.5"/>' + T(1393, 866, 14, 'Student prototype · simulated data', { fill: C.bmuted, a: 'middle', w: 600 });
+  return g + '</svg>';
+}
+
+/* ---------- (b) locker front elevation ---------- */
+function svgLocker() {
+  let g = svgOpen(1200, 900, 'Front elevation of the proposed five-door ambient pickup unit, labelled.', 't-kl') + '<rect width="1200" height="900" fill="' + C.paper + '"/>';
+  g += T(60, 70, 34, 'Proposed five-door pickup unit — front elevation', { w: 700 }) + T(60, 104, 19, 'Concept illustration · indicative dimensions · not an engineering drawing', { fill: C.muted });
+  g += '<line x1="60" y1="820" x2="1140" y2="820" stroke="' + C.ink + '" stroke-width="3"/>';
+  for (let i = 0; i < 22; i++) g += '<line x1="' + (70 + i * 50) + '" y1="822" x2="' + (55 + i * 50) + '" y2="842" stroke="' + C.line + '" stroke-width="2"/>';
+  // body
+  g += '<rect x="440" y="170" width="250" height="650" rx="8" fill="' + C.forest + '"/><rect x="440" y="790" width="250" height="30" fill="#163828"/>';
+  // control column
+  g += '<rect x="690" y="170" width="96" height="650" rx="6" fill="#255A43"/><rect x="704" y="388" width="68" height="88" rx="6" fill="' + C.ink + '"/>' + T(738, 420, 11, 'SCAN', { fill: C.ivory, a: 'middle', w: 700, ls: 1 }) + T(738, 436, 11, 'CODE', { fill: C.ivory, a: 'middle', w: 700, ls: 1 }) +
+    '<rect x="716" y="448" width="44" height="18" rx="3" fill="none" stroke="' + C.amber + '" stroke-width="2"/><rect x="712" y="490" width="52" height="34" rx="4" fill="' + C.ivory + '"/>' + T(738, 512, 10, '0–9 keys', { fill: C.ink, a: 'middle' });
+  const states = [['01', 'Available', 'check'], ['02', 'Reserved', 'clock'], ['03', 'Loaded', 'box'], ['04', 'Available', 'check'], ['05', 'Awaiting clearance', 'warn']];
+  states.forEach(([n, st, icn], i) => {
+    const y = 184 + i * 120;
+    g += '<rect x="452" y="' + y + '" width="226" height="110" rx="6" fill="' + (i === 2 ? C.forest2 : '#245640') + '" stroke="#0F2A1E" stroke-width="2"/>';
+    g += T(470, y + 50, 40, n, { fill: C.ivory, w: 800 });
+    g += '<rect x="548" y="' + (y + 18) + '" width="116" height="34" rx="5" fill="' + (st === 'Awaiting clearance' ? C.amber : C.ivory) + '"/>' +
+      (icn === 'check' ? checkPath(556, y + 26, 16, C.forest) : icn === 'warn' ? warnPath(554, y + 24, 18, C.ink) : icn === 'clock' ? '<circle cx="564" cy="' + (y + 35) + '" r="8" fill="none" stroke="' + C.ink + '" stroke-width="2"/><path d="M564 ' + (y + 30) + 'v5l3 2" stroke="' + C.ink + '" stroke-width="2" fill="none"/>' : '<rect x="557" y="' + (y + 28) + '" width="15" height="13" rx="2" fill="' + C.forest + '"/>') +
+      (st.length > 12 ? T(578, y + 32, 11, 'Awaiting', { fill: C.ink, w: 700 }) + T(578, y + 46, 11, 'clearance', { fill: C.ink, w: 700 }) : T(578, y + 40, 13, st, { fill: C.ink, w: 700 }));
+    g += '<rect x="470" y="' + (y + 80) + '" width="44" height="6" rx="3" fill="#0F2A1E"/><circle cx="660" cy="' + (y + 88) + '" r="5" fill="' + (st === 'Awaiting clearance' ? C.amber : C.forest3) + '"/>';
+  });
+  // tray hint (dashed, inside door 03)
+  g += '<rect x="470" y="' + (184 + 240 + 62) + '' + '" width="190" height="10" rx="3" fill="none" stroke="' + C.ivory + '" stroke-width="1.5" stroke-dasharray="5 4" opacity=".8"/>';
+  // dimension lines
+  g += '<line x1="400" y1="170" x2="400" y2="820" stroke="' + C.ink2 + '" stroke-width="1.5"/><path d="M394 178l6-10 6 10M394 812l6 10 6-10" fill="none" stroke="' + C.ink2 + '" stroke-width="1.5"/>' +
+    '<rect x="352" y="472" width="96" height="30" fill="' + C.paper + '"/>' + T(400, 493, 16, '≈ 180 cm', { a: 'middle', w: 700 });
+  g += '<line x1="440" y1="150" x2="786" y2="150" stroke="' + C.ink2 + '" stroke-width="1.5"/><path d="M448 144l-10 6 10 6M778 144l10 6-10 6" fill="none" stroke="' + C.ink2 + '" stroke-width="1.5"/>' + '<rect x="556" y="136" width="120" height="26" fill="' + C.paper + '"/>' + T(613, 155, 16, '≈ 75 cm', { a: 'middle', w: 700 });
+  g += '<line x1="820" y1="432" x2="820" y2="820" stroke="' + C.amberInk + '" stroke-width="1.5" stroke-dasharray="6 5"/>' + T(828, 800, 15, 'reader ≈ 110 cm', { fill: C.amberInk, w: 700 });
+  // callouts
+  const call = (x1, y1, x2, y2, lines, anchor) => {
+    let h = '<circle cx="' + x1 + '" cy="' + y1 + '" r="5" fill="' + C.ink + '"/><polyline points="' + x1 + ',' + y1 + ' ' + x2 + ',' + y2 + ' ' + (x2 + (anchor === 'end' ? -16 : 16)) + ',' + y2 + '" fill="none" stroke="' + C.ink + '" stroke-width="1.5"/>';
+    lines.forEach((l, i) => h += T(x2 + (anchor === 'end' ? -24 : 24), y2 + 6 + i * 22, i ? 16 : 18, l, { a: anchor, w: i ? 400 : 700, fill: i ? C.muted : C.ink }));
+    return h;
+  };
+  g += call(470, 220, 330, 210, ['Doors 01–05', 'one vertical stack, individually', 'numbered on every door'], 'end');
+  g += call(664, 214, 880, 190, ['Status window', 'word + icon + colour: Available ·', 'Reserved · Loaded · Open ·', 'Awaiting clearance'], 'start');
+  g += call(560, 491, 330, 520, ['Removable washable tray', 'in every compartment'], 'end');
+  g += call(520, 740, 330, 690, ['Ambient storage only', 'sealed, shelf-stable items —', 'no heating, no refrigeration'], 'end');
+  g += call(738, 455, 880, 300, ['Code reader + keypad', 'scan phone or type 6 digits;', 'within reach at ≈ 110 cm'], 'start');
+  g += call(660, 448, 880, 420, ['Door sensor', 'collection recorded only', 'after the door is closed'], 'start');
+  g += call(690, 805, 880, 690, ['Plinth, level floor fixing', 'no real lock commands in', 'this prototype'], 'start');
+  g += '<rect x="880" y="520" width="250" height="110" rx="10" fill="' + C.amber + '" opacity=".18"/><rect x="880" y="520" width="250" height="110" rx="10" fill="none" stroke="' + C.amber + '" stroke-width="2"/>' +
+    T(898, 552, 18, 'Staffed counter → ', { w: 700 }) + T(898, 576, 15, 'fresh coffee and mixed', { fill: C.ink2 }) + T(898, 598, 15, 'baskets are handed over', { fill: C.ink2 }) + T(898, 620, 15, 'by the barista, not here', { fill: C.ink2 });
+  g += T(60, 876, 15, 'Student prototype · simulated data · Coffee Break — Library Building, Ground Floor and Fiero Café — G Building would each receive one unit (proposal).', { fill: C.muted });
+  return g + '</svg>';
+}
+
+/* ---------- (c) three-frame student journey ---------- */
+function svgJourney() {
+  const s = seed(), w = windowsFor(s, 'cb')[0], wcb = walkUp(s, 'cb'), wfi = walkUp(s, 'fi');
+  let g = svgOpen(1800, 700, 'Three-frame student journey: choose at the exit board, pre-order on the phone, collect and return.', 't-kj') + '<rect width="1800" height="700" fill="' + C.ivory + '"/>';
+  const frame = (x, n, time, title) => '<rect x="' + x + '" y="30" width="560" height="600" rx="18" fill="' + C.paper + '" stroke="' + C.line + '" stroke-width="2"/><circle cx="' + (x + 42) + '" cy="76" r="22" fill="' + C.forest + '"/>' + T(x + 42, 84, 22, String(n), { fill: C.paper, a: 'middle', w: 800 }) + T(x + 78, 70, 17, time, { fill: C.muted, w: 700 }) + T(x + 78, 96, 26, title, { w: 700 });
+  // frame 1 — board
+  g += frame(30, 1, hm(T0) + ' · leaving class', 'Check the exit board');
+  g += '<rect x="60" y="130" width="500" height="290" rx="12" fill="' + C.bbg + '"/>' + T(80, 166, 18, 'Ten-minute break? Check before you go.', { fill: C.ivory, w: 700 }) + T(540, 166, 18, hm(T0), { fill: C.ivory, a: 'end', w: 700 });
+  [['cb', wcb], ['fi', wfi]].forEach(([id, wu], k) => {
+    const y = 188 + k * 110, v = verdict(wu.hi), fits = v.k === 'fits';
+    g += '<rect x="76" y="' + y + '" width="468" height="96" rx="9" fill="' + C.brow + '"/><rect x="76" y="' + y + '" width="7" height="96" rx="2" fill="' + (fits ? C.forest3 : C.amber) + '"/>' +
+      T(96, y + 36, 22, CAFES[id].name, { fill: C.ivory, w: 700 }) + T(96, y + 60, 13, CAFES[id].place, { fill: C.bmuted }) + T(96, y + 82, 13, CAFES[id].walk + ' min walk each way', { fill: C.bmuted }) +
+      T(528, y + 40, 22, hm(wu.lo) + '–' + hm(wu.hi), { fill: C.ivory, a: 'end', w: 700 }) +
+      '<rect x="' + (fits ? 400 : 370) + '" y="' + (y + 54) + '" width="' + (fits ? 128 : 158) + '" height="26" rx="13" fill="' + (fits ? C.forest3 : C.amber) + '"/>' + T(fits ? 464 : 449, y + 72, 13, v.word, { fill: fits ? '#fff' : C.ink, a: 'middle', w: 700 });
+  });
+  g += T(60, 462, 20, 'Coffee Break fits: back ' + hm(wcb.lo) + '–' + hm(wcb.hi) + '.', { w: 700 }) + T(60, 490, 18, 'Fiero Café risks missing class: up to ' + hm(wfi.hi) + '.', { fill: C.ink2 }) + T(60, 530, 17, 'One tap on “Open student view” starts the', { fill: C.muted }) + T(60, 552, 17, 'order (QR shown once a real URL exists).', { fill: C.muted });
+  // frame 2 — phone
+  g += frame(620, 2, hm(T0) + '–' + hm(T0 + 1) + ' · walking', 'Pre-order and pay in demo');
+  g += '<rect x="770" y="126" width="260" height="480" rx="30" fill="' + C.ink + '"/><rect x="784" y="146" width="232" height="440" rx="18" fill="' + C.paper + '"/>' +
+    T(800, 178, 16, 'Café Corner', { fill: C.forest, w: 800 }) + T(1000, 178, 12, 'class ' + hm(DEADLINE), { fill: C.muted, a: 'end' }) + '<line x1="784" y1="190" x2="1016" y2="190" stroke="' + C.line + '"/>' +
+    T(800, 220, 18, 'Coffee Break', { w: 700 }) + T(800, 244, 13, '1× Wrapped biscuits', { fill: C.ink2 }) + T(1000, 244, 13, '25 demo TL', { fill: C.ink2, a: 'end' }) +
+    '<rect x="800" y="258" width="200" height="54" rx="8" fill="' + C.forest + '" opacity=".12"/>' + T(812, 280, 13, 'Locker pickup', { w: 700, fill: C.forest }) + T(812, 300, 11, 'sealed items only', { fill: C.forest }) +
+    T(800, 340, 12, 'Pickup window', { fill: C.muted }) + T(1000, 340, 14, hm(w.start) + '–' + hm(w.end), { a: 'end', w: 700 }) +
+    T(800, 366, 12, 'Estimated ready', { fill: C.muted }) + T(1000, 366, 14, hm(w.ready), { a: 'end', w: 700 }) +
+    T(800, 392, 12, 'Back at exit', { fill: C.muted }) + T(1000, 392, 14, '≈ ' + hm(w.ret), { a: 'end', w: 700 }) +
+    '<rect x="800" y="408" width="200" height="26" rx="13" fill="' + C.forest3 + '"/>' + T(900, 426, 13, 'Fits this break', { fill: '#fff', a: 'middle', w: 700 }) +
+    '<rect x="800" y="520" width="200" height="46" rx="10" fill="' + C.forest + '"/>' + T(900, 549, 15, 'Pay 25 demo TL in demo', { fill: C.paper, a: 'middle', w: 700 }) + T(900, 506, 10, 'No card · no account · no personal data', { fill: C.muted, a: 'middle' });
+  g += T(650, 616, 15, 'Window and ready time are shown separately; collection starts at Ready.', { fill: C.muted });
+  // frame 3 — collect
+  g += frame(1210, 3, hm(w.ready) + '–' + hm(w.ret) + ' · pickup', 'Collect and get back');
+  g += '<rect x="1240" y="128" width="245" height="370" rx="12" fill="' + C.ivory + '"/>' + T(1362, 154, 15, 'Wrapped snack', { a: 'middle', w: 700 });
+  g += '<rect x="1300" y="166" width="120" height="250" rx="6" fill="' + C.forest + '"/>';
+  for (let i = 0; i < 5; i++) { const y = 172 + i * 48; g += i === 3 ? '<rect x="1306" y="' + y + '" width="108" height="44" rx="3" fill="#10271C"/><rect x="1312" y="' + (y + 30) + '" width="96" height="8" rx="2" fill="#D8D3C8"/><rect x="1336" y="' + (y + 16) + '" width="44" height="15" rx="2" fill="' + C.amber + '"/><path d="M1306 ' + y + 'l-30 -6v56l30 -6z" fill="' + C.forest2 + '"/>' : '<rect x="1306" y="' + y + '" width="108" height="44" rx="3" fill="#245640" stroke="#0F2A1E"/>'; g += i === 3 ? T(1291, y + 28, 12, '04', { fill: C.ivory, w: 800, a: 'middle' }) : T(1318, y + 28, 17, '0' + (i + 1), { fill: C.ivory, w: 800 }); }
+  g += T(1362, 440, 14, 'Scan private code →', { a: 'middle' }) + T(1362, 460, 14, 'door 04 opens, close it', { a: 'middle' }) + T(1362, 480, 14, 'to record collection', { a: 'middle' });
+  g += '<rect x="1505" y="128" width="245" height="370" rx="12" fill="' + C.ivory + '"/>' + T(1627, 154, 15, 'Fresh coffee', { a: 'middle', w: 700 });
+  g += '<rect x="1525" y="300" width="205" height="116" rx="6" fill="#8C6A4A"/><rect x="1570" y="330" width="115" height="28" rx="5" fill="' + C.ink + '"/>' + T(1627, 349, 13, 'Quick pickup', { fill: C.ivory, a: 'middle', w: 700 }) + '<rect x="1517" y="290" width="221" height="14" rx="4" fill="' + C.sand + '"/>' +
+    '<path d="M1600 236h40v40a14 14 0 0 1-14 14h-12a14 14 0 0 1-14-14z" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="3"/><path d="M1640 246h7a9 9 0 0 1 0 18h-7" fill="none" stroke="' + C.ink + '" stroke-width="3"/><rect x="1598" y="226" width="44" height="10" rx="3" fill="' + C.ink + '"/>' +
+    T(1627, 440, 14, 'Staffed quick-pickup', { a: 'middle' }) + T(1627, 460, 14, 'counter: barista verifies', { a: 'middle' }) + T(1627, 480, 14, 'the code, hands over', { a: 'middle' });
+  g += '<rect x="1240" y="520" width="510" height="56" rx="10" fill="' + C.forest + '"/>' + T(1495, 555, 20, 'Back at the exit ≈ ' + hm(w.ret) + ' · class at ' + hm(DEADLINE), { fill: C.paper, a: 'middle', w: 700 });
+  g += T(1240, 612, 15, 'Snack + coffee together → one staffed handover, no locker.', { fill: C.muted });
+  g += T(30, 672, 15, 'Concept illustration · Student prototype · simulated data · fictional prices and times.', { fill: C.muted });
+  return g + '</svg>';
+}
+
+/* ---------- people (flat, anonymous, rear three-quarter) ---------- */
+function personBack(x, y, s, coat, hair, bag, flip) {
+  const f = flip ? -1 : 1;
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s * f) + ' ' + s + ')">' +
+    '<rect x="-34" y="150" width="30" height="190" rx="12" fill="#2E2F33"/><rect x="4" y="150" width="30" height="190" rx="12" fill="#26272B"/>' +
+    '<rect x="-38" y="328" width="36" height="18" rx="8" fill="#1A1A1A"/><rect x="2" y="328" width="36" height="18" rx="8" fill="#1A1A1A"/>' +
+    '<path d="M-58 40 Q-60 10 -30 4 H30 Q60 10 58 40 L52 196 H-52 Z" fill="' + coat + '"/>' +
+    '<path d="M-58 44 Q-72 120 -64 190" stroke="' + coat + '" stroke-width="22" stroke-linecap="round" fill="none"/><path d="M58 44 Q74 110 60 180" stroke="' + coat + '" stroke-width="22" stroke-linecap="round" fill="none"/>' +
+    (bag ? '<rect x="-40" y="26" width="72" height="104" rx="16" fill="' + bag + '"/><rect x="-30" y="92" width="52" height="26" rx="8" fill="rgba(0,0,0,.14)"/><path d="M-30 30 Q-36 8 -22 4M24 30 Q30 8 18 4" stroke="' + bag + '" stroke-width="8" fill="none"/>' : '') +
+    '<rect x="-12" y="-14" width="24" height="22" rx="8" fill="#C9A184"/>' +
+    '<ellipse cx="4" cy="-44" rx="32" ry="36" fill="#C9A184"/><path d="M-30 -40 Q-30 -86 6 -82 Q40 -80 36 -40 Q36 -18 26 -10 Q8 -24 -22 -14 Q-32 -24 -30 -40Z" fill="' + hair + '"/>' +
+    '<ellipse cx="34" cy="-40" rx="5" ry="9" fill="#BD9377"/></g>';
+}
+
+/* ---------- Scene A — exit decision (16:9) ---------- */
+function svgSceneA() {
+  const s = seed();
+  let g = svgOpen(1600, 900, 'Campus exit concept illustration: two students glance at the landscape exit-board screen next to the building exit.', 't-sa');
+  g += '<rect width="1600" height="900" fill="#E8E1D2"/>';
+  // ceiling, walls, floor (one-point perspective to 800,430)
+  g += '<polygon points="0,0 1600,0 1210,180 390,180" fill="#EFE9DC"/>';
+  g += '<polygon points="0,0 390,180 390,640 0,900" fill="#E3DACA"/><polygon points="1600,0 1210,180 1210,640 1600,900" fill="#DDD3C1"/>';
+  g += '<polygon points="0,900 390,640 1210,640 1600,900" fill="#B9AE9B"/>';
+  for (let i = 0; i <= 8; i++) { const xb = i * 200, xt = 390 + i * (820 / 8); g += '<line x1="' + xt + '" y1="640" x2="' + xb + '" y2="900" stroke="#AA9F8B" stroke-width="2"/>'; }
+  [690, 740, 810].forEach(y => { const t = (y - 640) / 260, xl = 390 - 390 * t, xr = 1210 + 390 * t; g += '<line x1="' + xl + '" y1="' + y + '" x2="' + xr + '" y2="' + y + '" stroke="#AA9F8B" stroke-width="2"/>'; });
+  // ceiling light strips
+  for (let k = 0; k < 4; k++) { const t0 = .1 + k * .22, t1 = t0 + .1; const L = t => [800 - 260 * (1 - t), 180 * t]; const [x0, y0] = L(t0), [x1, y1] = L(t1); g += '<polygon points="' + x0 + ',' + y0 + ' ' + (1600 - x0) + ',' + y0 + ' ' + (1600 - x1) + ',' + y1 + ' ' + x1 + ',' + y1 + '" fill="#FAF7EF"/>'; }
+  // end wall
+  g += '<rect x="390" y="180" width="820" height="460" fill="#D9CFBD"/>';
+  // exit doors with daylight
+  g += '<rect x="440" y="300" width="330" height="340" fill="#5B5A55"/><rect x="452" y="312" width="150" height="328" fill="#D7E4E6"/><rect x="608" y="312" width="150" height="328" fill="#D7E4E6"/>' +
+    '<rect x="452" y="520" width="306" height="120" fill="#CBD9D6"/><path d="M470 520 Q500 440 540 520Z M560 520 Q600 400 650 520Z M680 520 Q705 470 740 520Z" fill="#9DB3A4"/><rect x="452" y="560" width="306" height="80" fill="#C2C7BF"/>' +
+    '<rect x="598" y="312" width="14" height="328" fill="#5B5A55"/><rect x="574" y="450" width="8" height="60" rx="3" fill="#2C2C2A"/><rect x="628" y="450" width="8" height="60" rx="3" fill="#2C2C2A"/>' +
+    '<rect x="540" y="262" width="130" height="30" rx="4" fill="' + C.forest + '"/><path d="M572 270 l0 14 M566 277 h12 M586 277 h22 l-6 -5 M608 277 l-6 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="618" y="268" width="14" height="18" fill="none" stroke="#fff" stroke-width="2.5"/>';
+  // daylight wash on floor (flat shape, no gradient)
+  g += '<polygon points="452,640 758,640 900,900 330,900" fill="#C9BFAC" opacity=".55"/>';
+  // landscape screen (frontal) with real interface composited as vector text
+  const sx = 820, sy = 300, sw = 340, sh = 191;
+  g += '<rect x="' + (sx - 10) + '" y="' + (sy - 10) + '" width="' + (sw + 20) + '" height="' + (sh + 20) + '" rx="8" fill="#2A2A27"/><rect x="' + sx + '" y="' + sy + '" width="' + sw + '" height="' + sh + '" fill="' + C.bbg + '"/>';
+  g += T(sx + 12, sy + 22, 11, 'Ten-minute break? Check before you go.', { fill: C.ivory, w: 700 }) + T(sx + sw - 12, sy + 22, 13, hm(s.clock), { fill: C.ivory, a: 'end', w: 700 });
+  CAFE_IDS.forEach((id, k) => {
+    const wu = walkUp(s, id), v = verdict(wu.hi), fits = v.k === 'fits', y = sy + 34 + k * 66;
+    g += '<rect x="' + (sx + 10) + '" y="' + y + '" width="' + (sw - 20) + '" height="58" rx="5" fill="' + C.brow + '"/><rect x="' + (sx + 10) + '" y="' + y + '" width="4" height="58" fill="' + (fits ? C.forest3 : C.amber) + '"/>' +
+      T(sx + 22, y + 22, 13, CAFES[id].name, { fill: C.ivory, w: 700 }) + T(sx + 22, y + 38, 8.5, CAFES[id].place, { fill: C.bmuted }) + T(sx + 22, y + 51, 8.5, CAFES[id].walk + ' min walk each way', { fill: C.bmuted }) +
+      T(sx + sw - 20, y + 24, 13, hm(wu.lo) + '–' + hm(wu.hi), { fill: C.ivory, a: 'end', w: 700 }) +
+      '<rect x="' + (sx + sw - 20 - (fits ? 80 : 98)) + '" y="' + (y + 32) + '" width="' + (fits ? 80 : 98) + '" height="16" rx="8" fill="' + (fits ? C.forest3 : C.amber) + '"/>' + T(sx + sw - 20 - (fits ? 40 : 49), y + 44, 8.5, v.word, { fill: fits ? '#fff' : C.ink, a: 'middle', w: 700 });
+  });
+  g += T(sx + 12, sy + sh - 10, 8, 'Student prototype · simulated data', { fill: C.bmuted });
+  g += '<rect x="' + (sx + sw / 2 - 6) + '" y="' + (sy + sh + 10) + '" width="12" height="150" fill="#3A3A36"/><rect x="' + (sx + sw / 2 - 60) + '" y="636" width="120" height="8" rx="3" fill="#3A3A36"/>';
+  // walking route (dashed, illustrative)
+  g += '<path d="M1000 900 Q880 760 640 650" fill="none" stroke="' + C.forest + '" stroke-width="7" stroke-dasharray="20 16" stroke-linecap="round" opacity=".8"/><path d="M640 650 l26 -2 M640 650 l14 20" stroke="' + C.forest + '" stroke-width="7" stroke-linecap="round" opacity=".8"/>';
+  // side doors on walls (classrooms)
+  g += '<polygon points="120,180 230,233 230,700 120,794" fill="#9C7A55"/><polygon points="1480,180 1370,233 1370,700 1480,794" fill="#9C7A55" opacity=".9"/>';
+  // students (rear three-quarter, anonymous)
+  g += personBack(1030, 560, 1.05, '#4B5A6A', '#2B211B', '#7A5236', false);
+  g += personBack(1250, 590, 1.12, '#8B6A4E', '#151311', '#2F3E35', true);
+  g += '<rect x="0" y="852" width="1600" height="48" fill="' + C.ink + '" opacity=".86"/>' + T(24, 883, 18, 'Campus exit concept illustration', { fill: C.paper, w: 700 }) + T(1576, 883, 15, 'Screen shows the actual prototype interface · vector, no generated lettering', { fill: '#CFC7B6', a: 'end' });
+  return g + '</svg>';
+}
+
+/* ---------- Scene B — pickup (4:3) ---------- */
+function svgSceneB() {
+  let g = svgOpen(1200, 900, 'Proposed five-door pickup unit beside a staffed café counter: a student collects a sealed snack from door 03 while another receives coffee from the barista.', 't-sb');
+  g += '<rect width="1200" height="900" fill="#EEE7D8"/><rect x="0" y="690" width="1200" height="210" fill="#C4B9A6"/><rect x="0" y="682" width="1200" height="10" fill="#B3A891"/>';
+  // window (natural light)
+  g += '<rect x="560" y="70" width="300" height="250" fill="#5B5A55"/><rect x="570" y="80" width="135" height="230" fill="#DCE7E6"/><rect x="715" y="80" width="135" height="230" fill="#DCE7E6"/><path d="M570 250 Q620 180 680 250Z M720 250 Q780 160 850 250Z" fill="#A9BDAF"/><rect x="570" y="250" width="280" height="60" fill="#CFD3CB"/>';
+  g += '<polygon points="570,690 860,690 960,900 470,900" fill="#CEC4B1" opacity=".6"/>';
+  // locker unit (left)
+  g += '<rect x="130" y="130" width="240" height="560" rx="8" fill="' + C.forest + '"/><rect x="130" y="664" width="240" height="26" fill="#163828"/><rect x="370" y="130" width="64" height="560" rx="5" fill="#255A43"/>';
+  g += '<rect x="380" y="372" width="44" height="60" rx="5" fill="' + C.ink + '"/><rect x="388" y="402" width="28" height="12" rx="2" fill="none" stroke="' + C.amber + '" stroke-width="2"/>' + T(402, 392, 9, 'SCAN', { fill: C.ivory, a: 'middle', w: 700 });
+  for (let i = 0; i < 5; i++) {
+    const y = 142 + i * 104, n = '0' + (i + 1);
+    if (i === 2) {
+      g += '<rect x="142" y="' + y + '" width="216" height="96" rx="4" fill="#0F241A"/><rect x="152" y="' + (y + 62) + '" width="196" height="16" rx="3" fill="#D9D4C9"/><rect x="152" y="' + (y + 74) + '" width="196" height="4" fill="#BDB7AA"/>' +
+        '<rect x="214" y="' + (y + 40) + '" width="72" height="24" rx="3" fill="' + C.amber + '"/><path d="M214 ' + (y + 40) + 'l4 4-4 4 4 4-4 4 4 4M286 ' + (y + 40) + 'l-4 4 4 4-4 4 4 4-4 4" stroke="#B37A1D" stroke-width="2" fill="none"/>';
+      g += '<polygon points="142,' + y + ' 80,' + (y - 14) + ' 80,' + (y + 110) + ' 142,' + (y + 96) + '" fill="' + C.forest2 + '" stroke="#0F2A1E" stroke-width="2"/>';
+      g += T(104, y + 52, 22, n, { fill: C.ivory, a: 'middle', w: 800 });
+    } else {
+      g += '<rect x="142" y="' + y + '" width="216" height="96" rx="4" fill="#245640" stroke="#0F2A1E" stroke-width="2"/>' + T(160, y + 44, 30, n, { fill: C.ivory, w: 800 }) +
+        '<rect x="250" y="' + (y + 16) + '" width="94" height="26" rx="4" fill="' + C.ivory + '"/>' + T(297, y + 34, 12, i === 3 ? 'Loaded' : 'Available', { fill: C.ink, a: 'middle', w: 700 });
+    }
+  }
+  g += T(250, 122, 15, 'Ambient · sealed items only', { fill: C.ink2, a: 'middle', w: 700 });
+  // counter (right)
+  g += '<rect x="720" y="470" width="480" height="220" fill="#8C6A4A"/><rect x="706" y="452" width="494" height="22" rx="4" fill="#E2D7C3"/><rect x="740" y="500" width="440" height="6" fill="#7A5B3E"/>';
+  g += '<rect x="1060" y="404" width="96" height="48" rx="6" fill="' + C.ink + '"/>' + T(1108, 434, 13, 'Quick pickup', { fill: C.ivory, a: 'middle', w: 700 });
+  // barista (behind counter)
+  g += '<g transform="translate(930 300)"><rect x="-48" y="40" width="96" height="120" rx="30" fill="#3F3E39"/><rect x="-36" y="70" width="72" height="90" rx="8" fill="' + C.forest + '"/><circle cx="0" cy="8" r="32" fill="#B8896A"/><path d="M-32 4 Q-30 -30 2 -28 Q34 -28 32 4 Q20 -10 -32 4Z" fill="#2A2420"/>' +
+    '<path d="M-40 70 Q-90 120 -150 150" stroke="#3F3E39" stroke-width="22" stroke-linecap="round" fill="none"/></g>';
+  // cup handed over (lid, no steam)
+  g += '<path d="M752 430 h40 v36 a12 12 0 0 1 -12 12 h-16 a12 12 0 0 1 -12 -12z" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="3"/><rect x="748" y="422" width="48" height="10" rx="3" fill="' + C.ink + '"/><rect x="752" y="446" width="40" height="12" fill="' + C.forest + '"/>';
+  // student 2 receiving coffee (side view, facing right)
+  g += '<g transform="translate(640 470)"><rect x="-26" y="100" width="24" height="200" rx="10" fill="#2E2F33"/><rect x="2" y="100" width="24" height="200" rx="10" fill="#26272B"/><path d="M-40 -10 Q-40 -40 -10 -42 H14 Q42 -40 42 -10 L36 120 H-36Z" fill="#6D4B5C"/><rect x="-62" y="-30" width="30" height="96" rx="12" fill="#30403A"/>' +
+    '<path d="M20 -10 Q70 -20 106 -30" stroke="#6D4B5C" stroke-width="20" stroke-linecap="round" fill="none"/><circle cx="2" cy="-74" r="30" fill="#A9785A"/><path d="M-28 -78 Q-26 -112 6 -108 Q30 -104 30 -84 Q8 -92 -6 -70 Q-26 -60 -28 -78Z" fill="#1E1A17"/></g>';
+  // student 1 collecting snack from door 03 (side view, facing left)
+  g += '<g transform="translate(505 520)"><rect x="-26" y="70" width="24" height="200" rx="10" fill="#33363C"/><rect x="2" y="70" width="24" height="200" rx="10" fill="#2B2E34"/><path d="M-40 -40 Q-40 -70 -10 -72 H14 Q42 -70 42 -40 L36 90 H-36Z" fill="#4B5A6A"/><rect x="30" y="-58" width="30" height="100" rx="12" fill="#7A5236"/>' +
+    '<path d="M-24 -46 Q-90 -70 -146 -100" stroke="#4B5A6A" stroke-width="20" stroke-linecap="round" fill="none"/><rect x="-176" y="-114" width="34" height="22" rx="3" fill="' + C.amber + '"/><circle cx="-2" cy="-104" r="30" fill="#C9A184"/><path d="M-30 -110 Q-28 -142 4 -138 Q30 -134 32 -108 Q20 -120 8 -116 Q10 -96 -2 -92 Q-28 -92 -30 -110Z" fill="#3A2A1E"/></g>';
+  // vector door labels overlay legend
+  g += '<rect x="880" y="740" width="300" height="104" rx="10" fill="' + C.paper + '" opacity=".95"/>' + T(898, 770, 15, 'Door labels are vector overlays', { w: 700 }) + T(898, 794, 13, 'Door 03 open at waist height: removable', { fill: C.ink2 }) + T(898, 814, 13, 'washable tray + sealed snack packet.', { fill: C.ink2 }) + T(898, 834, 13, 'Fresh coffee handed over at the counter.', { fill: C.ink2 });
+  g += '<rect x="0" y="852" width="1200" height="48" fill="' + C.ink + '" opacity=".88"/>' + T(24, 883, 18, 'Proposed five-door pickup unit', { fill: C.paper, w: 700 }) + T(1176, 883, 14, 'Concept illustration · no real installation', { fill: '#CFC7B6', a: 'end' });
+  return g + '</svg>';
+}
+
+const PROMPT_A = 'Documentary-style architectural photograph, 16:9. A modern university corridor in Ankara in December daylight, leading to a glass building exit. Two anonymous students seen in rear three-quarter view glance at a landscape wall screen mounted near the exit. The screen is a flat, blank, evenly lit surface ready for compositing an interface — no lettering, no logos, no text anywhere in the image. The exit doors and the walking route along the corridor are clearly framed. Natural campus clothing (winter coats, backpacks), real materials (terrazzo floor, painted walls, wooden doors), no staged expressions, no faces visible, natural colour, eye-level 35 mm lens.';
+const PROMPT_B = 'Realistic interior photograph, 4:3. A compact matte deep-forest-green ambient locker beside a university café\'s staffed counter. Exactly one vertical stack of five individual doors (doors left plain for vector number labels to be added later). One door at waist height is open, showing a removable washable tray holding one sealed snack packet. A small QR code reader is mounted within reach on the side of the locker. One student collects the packet from the open door while another student receives a lidded hot coffee from the barista across the counter. The aisle between them is clear. Natural window light, realistic proportions, no refrigeration, no heaters, no logos, no text, no steaming drinks inside the locker.';
+
+function renderKit() {
+  const panel = (id, title, svg, caption, file, extra) => '<section class="kit-panel" id="' + id + '"><h2 tabindex="-1">' + title + '</h2><figure>' + svg + '<figcaption>' + caption + '</figcaption></figure>' +
+    '<div class="kit-actions"><button type="button" class="btn quiet" data-act="kitSvg" data-arg="' + id + '" data-file="' + file + '">Download SVG (vector)</button><button type="button" class="btn quiet" data-act="kitPrint" data-arg="' + id + '">Print / save as PDF</button></div>' + (extra || '') + '</section>';
+  const prompt = (pid, text) => '<div class="prompt-wrap" style="margin-top:12px"><label for="' + pid + '" style="font-weight:700;display:block;margin-bottom:6px">Copyable image-generation prompt</label><p class="muted" style="font-size:.85rem">Image generation was not available offline, so the panel above is a polished vector scene. Any generated photo must keep the interface, door numbers and labels as vector overlays.</p><textarea id="' + pid + '" class="prompt-box" readonly>' + esc(text) + '</textarea><button type="button" class="btn quiet sm" data-act="copyPrompt" data-arg="' + pid + '">Copy prompt</button></div>';
+  return '<div class="kit"><p class="eyebrow">Backstage · outside student navigation</p><h1 tabindex="-1" data-focus-start style="font-size:1.8rem">Visual kit</h1>' +
+    '<p class="muted" style="max-width:70ch">Panels for slides and print. All interface text is real vector type generated from the same demo model (seed state, ' + hm(T0) + '). Concept illustrations — not photographs, no real installation, no official branding.</p>' +
+    '<nav class="kit-nav" aria-label="Visual kit panels">' + [['kp-board', '(a) Exit-board panel'], ['kp-locker', '(b) Locker elevation'], ['kp-journey', '(c) Student journey'], ['kp-scene-a', 'Scene A · exit decision'], ['kp-scene-b', 'Scene B · pickup']].map(([i, t]) => '<button type="button" class="btn quiet sm" data-act="kitJump" data-arg="' + i + '">' + t + '</button>').join('') + '</nav>' +
+    panel('kp-board', '(a) Printable exit-board panel · 16:9', svgBoard(), '<b>Exit-board panel.</b> 1920×1080 sign layout at seed state 12:20: Coffee Break fits the break (back 12:24–12:25), Fiero Café risks missing class (up to 12:32). QR is a labelled placeholder until a real deployment URL exists.', 'cafe-corner-exit-board-16x9.svg') +
+    panel('kp-locker', '(b) Locker front elevation · labelled', svgLocker(), '<b>Concept illustration.</b> One vertical stack of five numbered doors with text + icon status windows, code reader at reachable height and ambient-only storage. Dimensions indicative.', 'cafe-corner-locker-elevation.svg') +
+    panel('kp-journey', '(c) Three-frame student journey', svgJourney(), '<b>Concept illustration.</b> Exit board → pre-order with separate window and ready time → collect (sealed snack from door 04, fresh coffee at the staffed counter) and return by 12:26.', 'cafe-corner-student-journey.svg') +
+    panel('kp-scene-a', 'Scene A · Exit decision (16:9)', svgSceneA(), '<b>Campus exit concept illustration.</b> Vector scene with the actual board interface composited on the screen.', 'cafe-corner-scene-a-exit.svg', prompt('pr-a', PROMPT_A)) +
+    panel('kp-scene-b', 'Scene B · Pickup (4:3)', svgSceneB(), '<b>Proposed five-door pickup unit.</b> Concept illustration; door numbers and labels are vector overlays.', 'cafe-corner-scene-b-pickup.svg', prompt('pr-b', PROMPT_B)) + '</div>';
+}
+function afterKit() {}
+function downloadSVG(id) {
+  const sec = document.getElementById(id); if (!sec) return;
+  const svg = sec.querySelector('svg.art'); const btn = sec.querySelector('[data-act="kitSvg"]');
+  const src = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
+  download(btn.dataset.file, src, 'image/svg+xml;charset=utf-8');
+}
+function printPanel(id) {
+  const sec = document.getElementById(id); if (!sec) return;
+  document.querySelectorAll('.print-target').forEach(x => x.classList.remove('print-target'));
+  sec.classList.add('print-target'); document.body.setAttribute('data-print', id);
+  const done = () => { sec.classList.remove('print-target'); document.body.removeAttribute('data-print'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(done, 1000);
+}
+
+/* ---------------- boot ---------------- */
+A.expire(S); saveStore(); render();
+
+</script>
+</body>
+</html>
